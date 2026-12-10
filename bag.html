@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bag · Still &amp; Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.app{padding-bottom:110px}
+.ship{display:grid;gap:8px}
+.track{height:8px;border-radius:99px;background:var(--paper);overflow:hidden}
+.track i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
+.line{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0;padding-top:0}
+.line .ph{width:72px;height:72px}
+.line h3{font:500 16px/1.3 var(--ui)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.step button{width:44px;height:40px;border:0;background:transparent;font-size:20px;cursor:pointer}
+.step span{min-width:28px;text-align:center;font-weight:600}
+.rm{border:0;background:transparent;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer;font-size:14px}
+.pack{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--white);min-height:56px;cursor:pointer;width:100%;text-align:left}
+.opt[aria-checked=true]{border:2px solid var(--ink)}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt[aria-checked=true] .dot{border:6px solid var(--ink)}
+.opt span{flex:1}
+.sum{display:grid;gap:8px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font-size:18px;font-weight:600;border-top:1px solid var(--line);padding-top:10px}
+.emptybag{display:none;text-align:center;gap:14px;padding:32px 0}
+.emptybag h2{font:500 30px/1.1 var(--display)}
+dialog{border:0;border-radius:20px;padding:24px;max-width:340px;color:var(--ink)}
+dialog::backdrop{background:rgba(20,32,25,.45)}
+dialog h2{font:500 26px/1.1 var(--display);margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="top"></div>
+  <main class="page">
+    <section class="emptybag" id="empty"><h2>Your bag is empty.</h2><p class="muted" style="margin:0">Start with a gentle white tea, or let the Tea guide pick one for you.</p><a class="btn" href="product.html?id=p03">See Bingdao White Tea</a><a class="btn ghost" href="guide.html">Ask the Tea guide</a></section>
+    <div id="full" class="page" style="padding:0">
+      <section class="card ship"><span id="shipMsg"></span><div class="track"><i id="bar"></i></div></section>
+      <section class="card" id="lines"></section>
+      <section class="sec"><h3 style="font:500 18px var(--ui)">Packaging</h3><div class="pack" role="radiogroup" aria-label="Packaging"><button class="opt" type="button" role="radio" data-g="0" aria-checked="true"><i class="dot"></i><span>Standard kraft carton</span><b>Included</b></button><button class="opt" type="button" role="radio" data-g="1" aria-checked="false"><i class="dot"></i><span>Gift box · Waterline edition</span><b>+$8.00</b></button></div></section>
+      <section class="card sum" id="sum"></section>
+      <p class="small muted" style="margin:0">Duties and taxes for your destination are calculated and prepaid at checkout, so nothing is due on delivery.</p>
+    </div>
+  </main>
+  <div class="actionbar" id="bar2"><button class="btn block" id="checkout" type="button">Secure checkout</button></div>
+</div>
+<dialog id="dlg"><h2>Checkout is in design preview</h2><p class="muted">This web build follows the Still &amp; Steep app design. It does not take payment or create orders.</p><form method="dialog"><button class="btn block">Back to bag</button></form></dialog>
+<script src="app.js"></script>
+<script>
+{
+  document.getElementById('top').outerHTML = topbar('Your bag');
+  let gift = false;
+  function render(){
+    const bag = readBag(); const keys = Object.keys(bag).filter(k => bag[k] > 0 && lineInfo(k));
+    const has = keys.length > 0;
+    document.getElementById('empty').style.display = has ? 'none' : 'grid';
+    document.getElementById('full').style.display = has ? 'grid' : 'none';
+    document.getElementById('bar2').style.display = has ? 'flex' : 'none';
+    if (!has) return;
+    let sub = 0;
+    document.getElementById('lines').innerHTML = keys.map(k => { const li = lineInfo(k); const q = bag[k]; sub += li.price*q; return `<div class="line"><div class="ph" style="background-image:url('${img(li.p.id)}')"></div><div><h3>${esc(li.p.name)}</h3><span class="small muted">${esc(li.label)}</span><div class="row"><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Decrease">−</button><span>${q}</span><button type="button" data-k="${k}" data-d="1" aria-label="Increase">+</button></div><b>${money(li.price*q)}</b></div><button class="rm" type="button" data-rm="${k}">Remove</button></div></div>`; }).join('');
+    const left = Math.max(0, FREE_SHIP - sub);
+    document.getElementById('shipMsg').innerHTML = left > 0 ? `You’re <b>${money(left)}</b> away from free standard shipping.` : `<b>Free standard shipping</b> unlocked.`;
+    document.getElementById('bar').style.width = Math.min(100, sub/FREE_SHIP*100) + '%';
+    const ship = left > 0 ? 12 : 0; const g = gift ? 8 : 0;
+    document.getElementById('sum').innerHTML = `<div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Packaging</span><span>${g ? money(g) : 'Included'}</span></div><div><span>Shipping · Standard tracked</span><span>${ship ? money(ship) : 'Free'}</span></div><div><span>Duties &amp; taxes</span><span>At checkout</span></div><div class="tot"><span>Estimated total</span><span>${money(sub+g+ship)}</span></div>`;
+  }
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-d]'); if (s){ const b = readBag(); b[s.dataset.k] = Math.max(0,(b[s.dataset.k]||0) + +s.dataset.d); if (!b[s.dataset.k]) delete b[s.dataset.k]; writeBag(b); render(); return; }
+    const r = e.target.closest('[data-rm]'); if (r){ const b = readBag(); delete b[r.dataset.rm]; writeBag(b); render(); return; }
+    const o = e.target.closest('[data-g]'); if (o){ gift = o.dataset.g==='1'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-checked', String(x===o))); render(); }
+  });
+  document.getElementById('checkout').addEventListener('click', () => { const d = document.getElementById('dlg'); if (d.showModal) d.showModal(); else toast('Checkout is in design preview: no payment is taken.'); });
+  render();
+}
+</script>
+</body>
+</html>

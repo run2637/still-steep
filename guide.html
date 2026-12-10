@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tea guide · Still &amp; Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.ghero{background:var(--ink);color:var(--surface);border-radius:20px;padding:22px;display:grid;gap:12px}
+.ghero h2{font:500 38px/1.02 var(--display)}
+.ghero p{margin:0;color:#dfe7e1}
+.ghero .ov{color:var(--amber);font-size:13px}
+.result{display:none;gap:12px}
+.result.on{display:grid}
+.match{display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:center;text-decoration:none}
+.match .ph{width:80px;height:80px}
+.match h3{font:500 17px/1.3 var(--ui)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--celadon);font-size:13px;font-weight:500}
+.recipe{background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px}
+.quiz{display:grid;gap:14px}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.steps i{height:6px;border-radius:99px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.q{font:500 28px/1.1 var(--display)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{display:grid;gap:8px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--white);text-align:left;cursor:pointer;min-height:120px;align-content:start}
+.pick b{font-size:17px}
+.pick span{color:var(--muted);font-size:14px}
+.pick:active{transform:scale(.98)}
+.persona{background:var(--ink);color:var(--surface);border-radius:20px;padding:22px;display:grid;gap:10px}
+.persona h3{font:500 34px/1.05 var(--display)}
+.persona p{margin:0;color:#dfe7e1}
+.radar{width:100%;max-width:320px;justify-self:center}
+.bridge{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note{display:flex;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="top"></div>
+  <main class="page">
+    <section class="ghero">
+      <span class="ov">Guided tea discovery</span>
+      <h2>Let’s find your cup.</h2>
+      <p>Pick a moment, play the taste compass or tell us what’s on your plate. We’ll match a Yunnan tea with a brewing recipe.</p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>Start with a moment</h2></div>
+      <div class="chips" id="moments"></div>
+      <div class="result card" id="momentResult"></div>
+    </section>
+
+    <section class="sec" id="compass">
+      <div class="sec-head"><h2>Taste compass</h2><span class="small muted">6 quick choices</span></div>
+      <div class="card quiz" id="quiz"></div>
+    </section>
+
+    <section class="sec" id="pairing">
+      <div class="sec-head"><h2>Pairing studio</h2></div>
+      <p class="muted" style="margin:0">What’s on the table? We’ll pour the tea that suits it.</p>
+      <div class="chips" id="dishes"></div>
+      <div class="result card" id="pairResult"></div>
+    </section>
+
+    <p class="note">This guide is for choosing tea. Check the product details before buying. It doesn’t give medical advice; for help with an order, contact the tea team.</p>
+  </main>
+  <div id="tabs"></div>
+</div>
+<script src="app.js"></script>
+<script>
+{
+  document.getElementById('top').outerHTML = topbar('Tea guide');
+  document.getElementById('tabs').outerHTML = tabbar('guide');
+  const card = (p, why, extra='') => `<a class="match" href="product.html?id=${p.id}"><div class="ph" style="background-image:url('${img(p.id)}')"></div><div style="display:grid;gap:4px"><h3>${esc(p.name)}</h3><span class="small muted">${money(p.price)} · ${esc(p.size)}</span>${extra}</div></a><p style="margin:0">${esc(why)}</p><div class="recipe">Brew: ${esc(p.brew)}</div><div style="display:flex;gap:10px"><button class="btn" type="button" data-add="${p.id}">Add to bag</button><a class="btn ghost" href="product.html?id=${p.id}">Details</a></div>`;
+  document.addEventListener('click', e => { const a = e.target.closest('[data-add]'); if (a) addToBag(a.dataset.add); });
+
+  const MOMENTS = [['Morning focus','p02','Bright and brisk, with a clean finish that wakes the palate up.'],['After lunch','p03','Soft and sweet with very little bitterness: an easy afternoon cup.'],['Rainy evening','p06','Warm and rounded, with cocoa and malt notes for a slower cup.'],['Hosting friends','p13','A showpiece cake that keeps giving across many short infusions.'],['A gift','p09','Individually wrapped pearls: no scale needed, easy to share.']];
+  const mEl = document.getElementById('moments'), mRes = document.getElementById('momentResult');
+  mEl.innerHTML = MOMENTS.map((m,i)=>`<button class="chip" type="button" aria-pressed="false" data-m="${i}">${m[0]}</button>`).join('');
+  mEl.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; mEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(c===b))); const [, id, why] = MOMENTS[+b.dataset.m]; mRes.innerHTML = card(byId(id), why); mRes.classList.add('on'); });
+
+  const AX = ['floral','sweet','fruity','brisk','roasty','earthy'];
+  const QS = [
+    ['Your ideal cup tastes more like…',['Honey & flowers','Soft, fragrant',{floral:2,sweet:1}],['Toast & cocoa','Warm, malty',{roasty:2,earthy:1}]],
+    ['In the cup you want…',['Light and clear','Bright, see-through',{floral:1,brisk:1}],['Deep and rich','Full, round',{roasty:1,earthy:2}]],
+    ['The feeling after a sip…',['Fresh and lively','A little zing',{brisk:2}],['Calm and mellow','Smooth, no edges',{sweet:2}]],
+    ['Dessert of choice…',['Fruit tart','Juicy, tangy',{fruity:2,sweet:1}],['Dark chocolate','Bittersweet',{roasty:2}]],
+    ['When do you drink tea most?',['Morning focus','Start the day',{brisk:2,floral:1}],['Slow evening','Wind down',{earthy:1,roasty:1,sweet:1}]],
+    ['How do you like to brew?',['One step, no scale','Pearls and sachets',{sweet:1,floral:1}],['A ritual with a gaiwan','Many short infusions',{earthy:1,brisk:1}]]
+  ];
+  const PERSONA = {floral:['The Misty-Peak Wanderer','You love gentle, fragrant cups with a sweet finish, and you’d rather sip slowly than be jolted awake.'],sweet:['The Misty-Peak Wanderer','You love gentle, fragrant cups with a sweet finish, and you’d rather sip slowly than be jolted awake.'],fruity:['The Orchard Rambler','Bright fruit and a juicy finish make your cup; you like tea that feels like a sunny afternoon.'],brisk:['The Morning Climber','You want a cup with lift: clean, brisk and awake, the first thing on the trail.'],roasty:['The Hearthside Brewer','Warm, malty and rounded: you like a cup that feels like a fireplace on a rainy night.'],earthy:['The Old-Tree Listener','Deep, earthy and patient: you enjoy teas that open slowly over many infusions.']};
+  let qi = 0, score = {};
+  const quiz = document.getElementById('quiz');
+  function radar(s){ const max = Math.max(1, ...AX.map(a=>s[a]||0)); const R = 90, cx = 150, cy = 120; const pt = (k,r)=>{ const a=(-90+60*k)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+    const ring = f => AX.map((_,k)=>pt(k,R*f).map(v=>v.toFixed(1)).join(',')).join(' ');
+    const data = AX.map((a,k)=>pt(k, R*Math.max(.12,(s[a]||0)/max)).map(v=>v.toFixed(1)).join(',')).join(' ');
+    const labels = AX.map((a,k)=>{ const [x,y]=pt(k,R+18); return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="12" fill="#5f6260">${a[0].toUpperCase()+a.slice(1)}</text>`; }).join('');
+    return `<svg class="radar" viewBox="0 0 300 245" role="img" aria-label="Your flavour profile"><polygon points="${ring(1)}" fill="#fff" stroke="#c5c7c5"/><polygon points="${ring(.66)}" fill="none" stroke="#c5c7c5"/><polygon points="${ring(.33)}" fill="none" stroke="#c5c7c5"/><polygon points="${data}" fill="#dae7de" stroke="#2f4a3a" stroke-width="2" stroke-linejoin="round"/>${labels}</svg>`; }
+  function renderQ(){
+    if (qi >= QS.length){ const top = AX.slice().sort((a,b)=>(score[b]||0)-(score[a]||0)); const [nm, desc] = PERSONA[top[0]];
+      const ranked = PRODUCTS.filter(p=>p.type==='tea' && p.id!=='p12').map(p=>({p, s:p.tags.reduce((a,t)=>a+(score[t]||0),0)})).sort((a,b)=>b.s-a.s).slice(0,3);
+      quiz.innerHTML = `<div class="persona"><span class="small" style="color:var(--amber)">YOUR TEA TYPE</span><h3>${esc(nm)}</h3><p>${esc(desc)}</p></div>${radar(score)}<h3 style="font:500 18px var(--ui)">Teas that match you</h3>${ranked.map((r,i)=>`<a class="match" href="product.html?id=${r.p.id}"><div class="ph" style="background-image:url('${img(r.p.id)}')"></div><div style="display:grid;gap:4px"><span class="pill">${['Best match','Great match','Good match'][i]}</span><h3>${esc(r.p.name)}</h3><span class="small muted">${money(r.p.price)} · ${esc(r.p.size)}</span></div></a>`).join('')}<button class="btn ghost" type="button" id="again">Retake the compass</button>`;
+      document.getElementById('again').onclick = () => { qi = 0; score = {}; renderQ(); }; return; }
+    const [q, a, b] = QS[qi];
+    quiz.innerHTML = `<div class="steps">${QS.map((_,i)=>`<i class="${i<=qi?'on':''}"></i>`).join('')}</div><span class="small muted">Question ${qi+1} of ${QS.length}</span><div class="q">${esc(q)}</div><div class="pair">${[a,b].map((o,i)=>`<button class="pick" type="button" data-o="${i}"><b>${esc(o[0])}</b><span>${esc(o[1])}</span></button>`).join('')}</div><button class="btn ghost" type="button" data-o="skip">Skip this one</button>`;
+  }
+  quiz.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o !== 'skip'){ const w = QS[qi][1 + +b.dataset.o][2]; for (const k in w) score[k] = (score[k]||0) + w[k]; } qi++; renderQ(); });
+  renderQ();
+
+  const DISHES = [['Dim sum','p03','Its soft sweetness stays out of the way of delicate steamed flavours.',['clean','sweet','light']],['Dark chocolate','p06','Malty, cocoa-like notes echo the chocolate, and gentle tannins refresh the palate.',['cocoa','malt','dried fruit']],['Cheese board','p05','A deep single-tree black tea stands up to rich, salty cheeses.',['malt','toast','depth']],['Spicy noodles','p02','A brisk raw pu’er cuts through chilli oil and resets the palate.',['brisk','clean','fresh']],['Fruit tart','p09','Sweet, gentle white tea lets the fruit lead.',['honey','stone fruit','soft']],['Grilled fish','p04','A lively raw tea balances smoky, charred flavours.',['fresh','mineral','smoke']]];
+  const dEl = document.getElementById('dishes'), pRes = document.getElementById('pairResult');
+  dEl.innerHTML = DISHES.map((d,i)=>`<button class="chip" type="button" aria-pressed="false" data-d="${i}">${d[0]}</button>`).join('');
+  dEl.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; dEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(c===b))); const [dish, id, why, notes] = DISHES[+b.dataset.d]; pRes.innerHTML = `<span class="overline">Perfect pour for ${esc(dish.toLowerCase())}</span><div class="bridge">${notes.map(n=>`<span class="pill">${esc(n)}</span>`).join('')}</div>` + card(byId(id), why); pRes.classList.add('on'); });
+  const h = location.hash.slice(1); if (h === 'compass' || h === 'pairing') document.getElementById(h).scrollIntoView();
+}
+</script>
+</body>
+</html>

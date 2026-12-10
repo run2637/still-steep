@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Still &amp; Steep · 静沏 · Yunnan tea</title>
+<meta name="description" content="Single-origin Yunnan teas and handmade Jianshui teaware, shipped tracked worldwide. Mobile web version of the Still & Steep international app design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;color:var(--surface);background:var(--ink) url('images/hero.jpg') center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,32,25,0) 30%,rgba(20,32,25,.82))}
+.hero .in{position:relative;z-index:1;padding:24px;display:grid;gap:12px}
+.hero h2{font:500 40px/1.02 var(--display)}
+.hero p{margin:0;color:#e6ece7}
+.guide{background:var(--ink);color:var(--surface);border-radius:20px;padding:20px;display:grid;gap:14px}
+.guide .head{display:flex;gap:12px;align-items:center}
+.guide .av{width:48px;height:48px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none}
+.guide .av svg{width:38px;height:38px}
+.guide .ov{font-size:12px;letter-spacing:.06em;color:var(--amber)}
+.guide h2{font:500 20px/1.2 var(--ui)}
+.guide p{margin:0;color:#dfe7e1}
+.fake-input{display:flex;align-items:center;gap:8px;background:var(--white);color:var(--muted);border-radius:99px;padding:6px 6px 6px 16px;text-decoration:none;min-height:52px}
+.fake-input span{flex:1}
+.fake-input i{width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--surface);font-style:normal}
+.guide .chip{background:transparent;color:var(--surface);border-color:rgba(246,244,239,.5);flex:1;justify-content:center}
+.searchbox{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:0 14px;min-height:52px}
+.searchbox svg{width:20px;height:20px;color:var(--muted);flex:none}
+.searchbox input{flex:1;border:0;background:transparent;font:16px var(--ui);color:var(--ink);min-height:48px;outline:none}
+.empty{display:none;padding:16px;border-radius:12px;background:var(--paper);font-size:15px}
+.promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.promise div{background:var(--celadon);border-radius:12px;padding:12px;font-size:13px;line-height:1.35}
+.promise b{display:block;font-size:14px;margin-bottom:2px}
+.story{display:grid;gap:10px}
+.story h2{font:500 28px/1.1 var(--display)}
+.story p{margin:0}
+</style>
+</head>
+<body>
+<div class="app" data-page="home">
+  <div id="top"></div>
+  <main class="page">
+    <section class="hero" aria-label="Still & Steep">
+      <div class="in">
+        <span class="overline" style="color:#e6ece7">Yunnan tea · Jianshui teaware</span>
+        <h2>A quieter cup, from Yunnan.</h2>
+        <p>Single-origin teas and handmade teaware, shipped tracked from Yunnan to 40+ countries.</p>
+        <a class="btn light" href="#tea">Explore tea</a>
+      </div>
+    </section>
+
+    <section class="guide" aria-label="Tea guide">
+      <div class="head"><div class="av" id="mark2"></div><div><div class="ov">NEW · TEA GUIDE</div><h2>Not sure where to start?</h2></div></div>
+      <p>Describe a taste or a moment. Get a matched tea, a brew recipe and a food pairing in under a minute.</p>
+      <a class="fake-input" href="guide.html"><span>Try “smooth, not bitter”</span><i aria-hidden="true">→</i></a>
+      <div class="chips"><a class="chip" href="guide.html#compass">Taste compass</a><a class="chip" href="guide.html#pairing">Pairing studio</a></div>
+    </section>
+
+    <section class="sec" id="search">
+      <label class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search teas and teaware" autocomplete="off" aria-label="Search teas and teaware"></label>
+      <div class="chips" id="quick"><button class="chip" data-q="white">White tea</button><button class="chip" data-q="pu’er">Raw pu’er</button><button class="chip" data-q="black">Black tea</button><button class="chip" data-q="gaiwan">Gaiwan</button></div>
+    </section>
+
+    <section class="sec" id="tea">
+      <div class="sec-head"><h2>Yunnan tea</h2><span class="small muted" id="teaCount"></span></div>
+      <div class="grid2" id="teas"></div>
+      <p class="empty" id="noTea">No tea matches that yet. Try “white”, “black” or “pu’er”, or ask the <a href="guide.html">Tea guide</a>.</p>
+    </section>
+
+    <section class="promise" aria-label="Shipping">
+      <div><b>Tracked</b>Standard 7–12 business days · DHL Express 3–5</div>
+      <div><b>Duties prepaid</b>No extra fees when it arrives</div>
+      <div><b>Free shipping</b>Standard, on orders over $80</div>
+    </section>
+
+    <section class="sec" id="ware">
+      <div class="sec-head"><h2>Handmade Yunnan pottery</h2></div>
+      <div class="grid2" id="wares"></div>
+    </section>
+
+    <section class="story">
+      <span class="overline">Origin</span>
+      <h2>From Lincang’s tea mountains and Jianshui’s kilns.</h2>
+      <p class="muted">Our teas come from Mengku and Bingdao in Lincang, made with Dian Ge Qin Lan. Our cups and gaiwans are thrown in Jianshui with LaRuya. Every product page lists its origin, brewing recipe and how it ships.</p>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>Still &amp; Steep · 静沏 · Mobile web build of the international app design.</span>
+    <span class="demo">Design prototype: prices are samples and checkout does not take payment. <a href="qr.html">Scan the full Figma prototypes</a>.</span>
+  </footer>
+  <div id="tabs"></div>
+</div>
+<script src="app.js"></script>
+<script>
+{
+  document.getElementById('top').outerHTML = topbar();
+  document.getElementById('tabs').outerHTML = tabbar('home');
+  document.getElementById('mark2').innerHTML = MARK.replace(/#f6f4ef/g,'#2f4a3a').replace('stroke="#2f4a3a"','stroke="#f6f4ef"');
+  const teas = PRODUCTS.filter(p=>p.type==='tea'), wares = PRODUCTS.filter(p=>p.type==='ware');
+  document.getElementById('wares').innerHTML = wares.map(pcard).join('');
+  const q = document.getElementById('q');
+  function render(){
+    const s = q.value.trim().toLowerCase();
+    const list = s ? PRODUCTS.filter(p => (p.name+' '+p.cn+' '+p.cat+' '+p.note).toLowerCase().includes(s)) : teas;
+    document.getElementById('teas').innerHTML = list.map(pcard).join('');
+    document.getElementById('teaCount').textContent = s ? `${list.length} result${list.length===1?'':'s'}` : `${teas.length} teas`;
+    document.getElementById('noTea').style.display = list.length ? 'none' : 'block';
+  }
+  q.addEventListener('input', render);
+  document.getElementById('quick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; q.value = b.dataset.q; render(); document.getElementById('tea').scrollIntoView({behavior:'smooth'}); });
+  render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+/* Still & Steep · 静沏 — mobile web, built from the Figma international app (390px frames).
+   Tokens mirror the Figma variables: ink, surface, celadon, line, muted, amber. */
+:root{
+  --ink:#2f4a3a; --surface:#f6f4ef; --white:#fff; --celadon:#dae7de; --paper:#e8eae8;
+  --line:#c5c7c5; --muted:#5f6260; --amber:#ffd098; --clay:#b17b34; --danger:#b25146;
+  --display:"Cormorant Garamond",Georgia,serif; --ui:"DM Sans","Noto Sans SC",system-ui,sans-serif;
+  --r:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.1;text-wrap:balance}
+.display{font-family:var(--display);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* app shell: phone-width column, centred on larger screens */
+.app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--surface);position:relative;padding-bottom:84px}
+@media (min-width:600px){body{background:#e9ebe6}.app{box-shadow:0 0 0 1px var(--line)}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--surface);display:flex;align-items:center;gap:4px;padding:10px 6px 10px 16px;min-height:60px}
+.topbar .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:1}
+.topbar .brand svg{width:30px;height:30px;flex:none}
+.topbar .brand b{font:500 17px/1.1 var(--ui);letter-spacing:.02em}
+.topbar .brand small{display:block;font-size:12px;color:#d7e0da}
+.topbar h1{flex:1;font:500 17px var(--ui)}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:0;background:transparent;color:inherit;text-decoration:none;position:relative;cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn:focus-visible,.btn:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.badge{position:absolute;top:6px;right:5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--amber);color:var(--ink);font:600 11px/18px var(--ui);text-align:center}
+.badge:empty{display:none}
+
+/* layout */
+.page{padding:20px 20px 32px;display:grid;gap:28px}
+.sec{display:grid;gap:14px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sec-head h2{font:500 28px/1.1 var(--display)}
+.sec-head a{font-size:14px;color:var(--muted)}
+.overline{font:500 12px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* buttons, chips, cards */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);font:500 16px var(--ui);text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.light{background:var(--surface);color:var(--ink);border-color:var(--surface)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--white);font:500 15px var(--ui);cursor:pointer;text-decoration:none}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.ph{background:var(--paper) center/cover no-repeat;border-radius:12px}
+
+/* product grid */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.pcard{text-decoration:none;display:grid;gap:8px}
+.pcard .ph{aspect-ratio:1}
+.pcard .meta{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pcard h3{font:500 16px/1.3 var(--ui)}
+.pcard .price{font:600 15px var(--ui)}
+
+/* bottom tab bar */
+.tabbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,430px);z-index:30;background:var(--white);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:48px;font-size:12px;color:var(--muted);text-decoration:none}
+.tabbar a svg{width:24px;height:24px}
+.tabbar a[aria-current=page]{color:var(--ink);font-weight:600}
+
+/* sticky action bar on product / bag */
+.actionbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,430px);z-index:30;background:var(--white);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+.actionbar .btn{flex:1}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,8px);background:var(--ink);color:var(--surface);padding:12px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;width:max-content;max-width:calc(100% - 40px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.footer{padding:24px 20px 32px;color:var(--muted);font-size:13px;display:grid;gap:6px;border-top:1px solid var(--line)}
+.demo{font-size:12px;color:var(--muted)}

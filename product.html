@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product · Still &amp; Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.app{padding-bottom:100px}
+.gallery{aspect-ratio:1;border-radius:0;margin:0 -20px}
+.head{display:grid;gap:6px}
+.head h2{font:500 36px/1.05 var(--display)}
+.price{font:600 22px var(--ui)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--white);cursor:pointer;min-height:56px;text-align:left;width:100%}
+.opt[aria-checked=true]{border:2px solid var(--ink)}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.opt[aria-checked=true] .dot{border:6px solid var(--ink)}
+.opt span{flex:1}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.arrives{display:flex;gap:14px;align-items:center}
+.box{width:64px;height:64px;border-radius:12px;background:var(--celadon);display:grid;place-items:center;flex:none}
+.ask{display:flex;gap:12px;align-items:center;text-decoration:none}
+.ask .av{width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.ask .av svg{width:32px;height:32px}
+.actionbar .sum{display:grid;line-height:1.2}
+.actionbar .sum small{color:var(--muted);font-size:12px}
+.actionbar .sum b{font-size:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="top"></div>
+  <main class="page" id="main"></main>
+  <div class="actionbar"><div class="sum"><small id="sumLabel">Total</small><b id="sum"></b></div><button class="btn" id="add" type="button">Add to bag</button></div>
+</div>
+<script src="app.js"></script>
+<script>
+{
+  const id = new URLSearchParams(location.search).get('id') || 'p03';
+  const p = byId(id) || byId('p03');
+  document.title = `${p.name} · Still & Steep`;
+  document.getElementById('top').outerHTML = topbar('Product details');
+  const options = p.id==='p02' ? [['50g tin',12],['100g tin',22]] : [[p.size,p.price]];
+  let sel = 0;
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="ph gallery" style="background-image:url('${img(p.id)}')" role="img" aria-label="${esc(p.name)}"></div>
+    <section class="head">
+      <span class="overline">${esc(p.cat)}</span>
+      <h2>${esc(p.name)}</h2>
+      <span class="muted small">${esc(p.cn)} · ${esc(p.maker)}</span>
+      <span class="price" id="price"></span>
+      <p style="margin:4px 0 0">${esc(p.note)}</p>
+    </section>
+    <section class="sec">
+      <h3 style="font:500 18px var(--ui)">Sizes &amp; options</h3>
+      <div class="opts" role="radiogroup" aria-label="Size">${options.map((o,i)=>`<button class="opt" type="button" role="radio" data-i="${i}" aria-checked="${i===0}"><i class="dot"></i><span>${esc(o[0])}</span><b>${money(o[1])}</b></button>`).join('')}</div>
+      <p class="small muted" style="margin:0">Prices in USD. Duties &amp; taxes for your destination are shown and prepaid at checkout.</p>
+    </section>
+    <section class="card sec">
+      <h3 style="font:500 18px var(--ui)">${p.type==='tea'?'How to brew':'Material &amp; care'}</h3>
+      <dl class="kv"><dt>${p.type==='tea'?'Recipe':'Made of'}</dt><dd>${esc(p.brew)}</dd><dt>Ships from</dt><dd>Yunnan, China · within 3 days</dd><dt>Delivery</dt><dd>Standard 7–12 business days · DHL Express 3–5</dd></dl>
+    </section>
+    <section class="card arrives">
+      <div class="box" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2f4a3a" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
+      <div><b>How it arrives</b><p class="small muted" style="margin:2px 0 0">Packed in a kraft shipping carton. Choose a gift box (+$8.00) at checkout.</p></div>
+    </section>
+    <a class="card ask" href="guide.html"><span class="av">${MARK}</span><span><b>Ask about this ${p.type==='tea'?'tea':'piece'}</b><br><span class="small muted">Brewing, food pairings or gift ideas — answers in seconds</span></span></a>`;
+  const opts = main.querySelectorAll('.opt');
+  function paint(){ opts.forEach((o,i)=>o.setAttribute('aria-checked', String(i===sel))); const pr = options[sel][1]; document.getElementById('price').textContent = (options.length>1 && sel===0 ? 'From ' : '') + money(pr); document.getElementById('sum').textContent = money(pr); document.getElementById('sumLabel').textContent = options[sel][0]; }
+  opts.forEach(o => o.addEventListener('click', () => { sel = +o.dataset.i; paint(); }));
+  paint();
+  document.getElementById('add').addEventListener('click', () => addToBag(p.id + (options.length>1 ? ':' + sel : '')));
+}
+</script>
+</body>
+</html>
