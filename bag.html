@@ -1,86 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bag · Still &amp; Steep</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
-<style>
-.app{padding-bottom:110px}
-.ship{display:grid;gap:8px}
-.track{height:8px;border-radius:99px;background:var(--paper);overflow:hidden}
-.track i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
-.line{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
-.line:first-child{border-top:0;padding-top:0}
-.line .ph{width:72px;height:72px}
-.line h3{font:500 16px/1.3 var(--ui)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--white)}
-.step button{width:44px;height:40px;border:0;background:transparent;font-size:20px;cursor:pointer}
-.step span{min-width:28px;text-align:center;font-weight:600}
-.rm{border:0;background:transparent;color:var(--muted);text-decoration:underline;min-height:44px;cursor:pointer;font-size:14px}
-.pack{display:grid;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--white);min-height:56px;cursor:pointer;width:100%;text-align:left}
-.opt[aria-checked=true]{border:2px solid var(--ink)}
-.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
-.opt[aria-checked=true] .dot{border:6px solid var(--ink)}
-.opt span{flex:1}
-.sum{display:grid;gap:8px;font-size:15px}
-.sum div{display:flex;justify-content:space-between;gap:12px}
-.sum .tot{font-size:18px;font-weight:600;border-top:1px solid var(--line);padding-top:10px}
-.emptybag{display:none;text-align:center;gap:14px;padding:32px 0}
-.emptybag h2{font:500 30px/1.1 var(--display)}
-dialog{border:0;border-radius:20px;padding:24px;max-width:340px;color:var(--ink)}
-dialog::backdrop{background:rgba(20,32,25,.45)}
-dialog h2{font:500 26px/1.1 var(--display);margin-bottom:8px}
-</style>
-</head>
-<body>
-<div class="app">
-  <div id="top"></div>
-  <main class="page">
-    <section class="emptybag" id="empty"><h2>Your bag is empty.</h2><p class="muted" style="margin:0">Start with a gentle white tea, or let the Tea guide pick one for you.</p><a class="btn" href="product.html?id=p03">See Bingdao White Tea</a><a class="btn ghost" href="guide.html">Ask the Tea guide</a></section>
-    <div id="full" class="page" style="padding:0">
-      <section class="card ship"><span id="shipMsg"></span><div class="track"><i id="bar"></i></div></section>
-      <section class="card" id="lines"></section>
-      <section class="sec"><h3 style="font:500 18px var(--ui)">Packaging</h3><div class="pack" role="radiogroup" aria-label="Packaging"><button class="opt" type="button" role="radio" data-g="0" aria-checked="true"><i class="dot"></i><span>Standard kraft carton</span><b>Included</b></button><button class="opt" type="button" role="radio" data-g="1" aria-checked="false"><i class="dot"></i><span>Gift box · Waterline edition</span><b>+$8.00</b></button></div></section>
-      <section class="card sum" id="sum"></section>
-      <p class="small muted" style="margin:0">Duties and taxes for your destination are calculated and prepaid at checkout, so nothing is due on delivery.</p>
-    </div>
-  </main>
-  <div class="actionbar" id="bar2"><button class="btn block" id="checkout" type="button">Secure checkout</button></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Bag · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.line{display:flex;gap:16px}.line img{width:80px;height:100px;border-radius:12px;object-fit:cover;flex:none}
+.prog{height:6px;border-radius:99px;background:var(--white);overflow:hidden}.prog i{display:block;height:100%;border-radius:99px;background:var(--ink)}
+.srow{display:flex;justify-content:space-between;gap:16px}
+dialog{border:0;border-radius:16px;padding:24px;max-width:340px;background:var(--ivory);color:var(--ink)}dialog::backdrop{background:rgba(18,26,20,.5)}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / bag · Shopping bag (80:2601) -->
+<main class="content" style="--g:20px" id="bagc"></main>
+<div class="action" id="act" hidden><div class="in"><div class="srow" style="align-items:center"><span class="body muted">Estimated total</span><span class="priceL" id="tot"></span></div><button class="btn sys" id="co">Checkout securely</button></div></div>
+<dialog id="dlg"><div class="stack"><h2 class="titleL">Design preview</h2><p class="body">This is the Still &amp; Steep prototype built from the Figma design. Checkout is not connected, so no payment is taken.</p><button class="btn" onclick="dlg.close()">Back to bag</button></div></dialog>
 </div>
-<dialog id="dlg"><h2>Checkout is in design preview</h2><p class="muted">This web build follows the Still &amp; Steep app design. It does not take payment or create orders.</p><form method="dialog"><button class="btn block">Back to bag</button></form></dialog>
-<script src="app.js"></script>
-<script>
-{
-  document.getElementById('top').outerHTML = topbar('Your bag');
-  let gift = false;
-  function render(){
-    const bag = readBag(); const keys = Object.keys(bag).filter(k => bag[k] > 0 && lineInfo(k));
-    const has = keys.length > 0;
-    document.getElementById('empty').style.display = has ? 'none' : 'grid';
-    document.getElementById('full').style.display = has ? 'grid' : 'none';
-    document.getElementById('bar2').style.display = has ? 'flex' : 'none';
-    if (!has) return;
-    let sub = 0;
-    document.getElementById('lines').innerHTML = keys.map(k => { const li = lineInfo(k); const q = bag[k]; sub += li.price*q; return `<div class="line"><div class="ph" style="background-image:url('${img(li.p.id)}')"></div><div><h3>${esc(li.p.name)}</h3><span class="small muted">${esc(li.label)}</span><div class="row"><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Decrease">−</button><span>${q}</span><button type="button" data-k="${k}" data-d="1" aria-label="Increase">+</button></div><b>${money(li.price*q)}</b></div><button class="rm" type="button" data-rm="${k}">Remove</button></div></div>`; }).join('');
-    const left = Math.max(0, FREE_SHIP - sub);
-    document.getElementById('shipMsg').innerHTML = left > 0 ? `You’re <b>${money(left)}</b> away from free standard shipping.` : `<b>Free standard shipping</b> unlocked.`;
-    document.getElementById('bar').style.width = Math.min(100, sub/FREE_SHIP*100) + '%';
-    const ship = left > 0 ? 12 : 0; const g = gift ? 8 : 0;
-    document.getElementById('sum').innerHTML = `<div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Packaging</span><span>${g ? money(g) : 'Included'}</span></div><div><span>Shipping · Standard tracked</span><span>${ship ? money(ship) : 'Free'}</span></div><div><span>Duties &amp; taxes</span><span>At checkout</span></div><div class="tot"><span>Estimated total</span><span>${money(sub+g+ship)}</span></div>`;
-  }
-  document.addEventListener('click', e => {
-    const s = e.target.closest('[data-d]'); if (s){ const b = readBag(); b[s.dataset.k] = Math.max(0,(b[s.dataset.k]||0) + +s.dataset.d); if (!b[s.dataset.k]) delete b[s.dataset.k]; writeBag(b); render(); return; }
-    const r = e.target.closest('[data-rm]'); if (r){ const b = readBag(); delete b[r.dataset.rm]; writeBag(b); render(); return; }
-    const o = e.target.closest('[data-g]'); if (o){ gift = o.dataset.g==='1'; document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-checked', String(x===o))); render(); }
-  });
-  document.getElementById('checkout').addEventListener('click', () => { const d = document.getElementById('dlg'); if (d.showModal) d.showModal(); else toast('Checkout is in design preview: no payment is taken.'); });
-  render();
+<script>mount({"title":"Bag","search":false,"bag":false});function render() {
+  const b = readBag(), c = document.getElementById('bagc'), n = bagCount();
+  if (!b.length) { document.getElementById('act').hidden = true; document.querySelector('.app').classList.remove('has-action');
+    c.innerHTML = `<div class="stack" style="--g:4px"><h2 class="headline">Your bag</h2><p class="caption muted">0 items · Ships from Yunnan, China</p></div><div class="card stack" style="padding:24px;--g:16px;align-items:flex-start"><p class="title">Your bag is empty.</p><p class="body muted">Find a tea or a handmade piece from Jianshui.</p><a class="btn" href="collection.html">Explore the tea collection</a></div>`; return; }
+  document.getElementById('act').hidden = false; document.querySelector('.app').classList.add('has-action');
+  const sub = b.reduce((a, l) => a + linePrice(l) * l.qty, 0), away = Math.max(0, FREE_SHIP - sub);
+  c.innerHTML = `<div class="stack" style="--g:4px"><h2 class="headline">Your bag</h2><p class="caption muted">${n} item${n > 1 ? 's' : ''} · Ships from Yunnan, China</p></div>
+  <div class="stack" style="--g:10px;background:var(--celadon);border-radius:16px;padding:16px"><p class="body">${away ? `You’re ${money(away)} away from free standard shipping.` : 'Your order ships free with standard shipping.'}</p><div class="prog"><i style="width:${Math.min(100, sub / FREE_SHIP * 100)}%"></i></div></div>
+  <div class="card stack" style="padding:16px;--g:16px">${b.map((l, i) => { const p = P(l.id); const s = p.skus[l.sku] || p.skus[0]; return `
+    <div class="line"><a href="product.html?id=${p.id}"><img src="${img(p.hero)}" alt="${esc(p.name)}"></a><div class="grow stack" style="--g:4px">
+      <div class="srow"><p class="pname">${esc(p.name)}</p><p class="price">${money(linePrice(l) * l.qty)}</p></div>
+      <p class="caption muted">${esc(s[0])}${l.gift ? ' · Gift box' : ''}</p>
+      <div class="row" style="--g:16px;padding-top:8px"><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><b>${l.qty}</b><button data-i="${i}" data-d="1" aria-label="Increase">${ic('plus', 'i20')}</button></span><button class="link muted u" data-rm="${i}">Remove</button></div>
+    </div></div>`; }).join('')}
+    <button class="row link" style="--g:8px" onclick="toast('Moved to saved')">${ic('heart', 'i20')}Move to saved</button></div>
+  <button class="listrow" style="width:100%;text-align:left" onclick="toast('Promo codes are applied at checkout')">${ic('gift')}<span class="grow bodyL">Promo code or gift card</span>${ic('chevron', 'i20')}</button>
+  <div class="card stack" style="padding:16px;--g:12px"><p class="over muted">Order summary</p>
+    <div class="srow body"><span class="muted">Subtotal</span><span>${money(sub)}</span></div>
+    <div class="srow body"><span class="muted">Shipping</span><span>Calculated at checkout</span></div>
+    <div class="srow body"><span class="muted">Duties &amp; taxes</span><span>Calculated at checkout</span></div>
+    <div class="srow" style="border-top:1px solid var(--line);padding-top:12px;align-items:center"><span class="label">Estimated total</span><span class="priceL">${money(sub)}</span></div></div>
+  <div class="stack" style="--g:10px;padding-top:4px">
+    <div class="row" style="--g:10px">${ic('truck', 'i20')}<p class="caption muted">Ships from Yunnan within 3 days. Tracked to your door.</p></div>
+    <div class="row" style="--g:10px">${ic('ret', 'i20')}<p class="caption muted">30-day returns on unopened tea and undamaged teaware.</p></div>
+    <div class="row" style="--g:10px">${ic('lock', 'i20')}<p class="caption muted">Secure checkout with Apple Pay, PayPal or card.</p></div></div>`;
+  document.getElementById('tot').textContent = money(sub);
+  c.querySelectorAll('[data-d]').forEach(x => x.onclick = () => { const b = readBag(), l = b[x.dataset.i]; l.qty += +x.dataset.d; if (l.qty < 1) b.splice(x.dataset.i, 1); writeBag(b); render(); });
+  c.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const b = readBag(); b.splice(x.dataset.rm, 1); writeBag(b); render(); });
 }
-</script>
-</body>
-</html>
+render(); document.getElementById('co').onclick = () => dlg.showModal();</script>
+</body></html>

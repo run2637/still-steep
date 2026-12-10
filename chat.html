@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Tea Sommelier · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.ai{display:flex;gap:8px;align-items:flex-start}
+.bub{background:var(--white);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:12px 14px;max-width:286px}
+.me{display:flex;justify-content:flex-end}.me .bub{background:var(--ink);border-color:var(--ink);color:var(--ivory);border-radius:16px 4px 16px 16px;max-width:260px}
+.ind{padding-left:44px}
+.pick{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;max-width:286px}
+.pick img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.pill{align-self:flex-start;background:var(--celadon);border-radius:99px;padding:2px 8px;font:400 12px/18px var(--dm)}
+.reply{height:44px;padding:0 14px;border-radius:99px;background:var(--white);border:1px solid var(--ink);font:500 14px/22px var(--dm)}
+.cmp{display:grid;grid-template-columns:56px 1fr 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font:400 12px/18px var(--dm)}
+.cmp:last-child{border-bottom:0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--white);border-top:1px solid var(--line);padding:12px 20px calc(12px + var(--safe))}
+.dock .in{max-width:390px;margin:0 auto;display:flex;flex-direction:column;gap:8px}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / guide-chat · Tea guide conversation (725:4407). The sample conversation is the Figma content; typed questions get a simple catalogue match. -->
+<main class="content" style="--g:16px;padding-bottom:150px" id="log">
+  <div class="row" style="justify-content:center"><span class="row caption muted" style="--g:6px;background:var(--ivory);border-radius:99px;padding:6px 12px"><span class="ic ic-info i14"></span>Sample conversation · Tea guide</span></div>
+</main>
+<div class="dock"><div class="in"><form class="row" style="--g:8px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--white)" id="f"><input id="msg" class="grow bodyL" style="border:0;outline:0;background:none;color:var(--ink)" placeholder="Ask about taste, brewing or gifts…" aria-label="Message"><button style="width:40px;height:40px;border-radius:99px;background:var(--ink);color:var(--ivory);display:grid;place-items:center" aria-label="Send"><span class="ic ic-send i20"></span></button></form><p class="caption muted center">Check the product details before buying.</p></div></div>
+</div>
+<script>mount({"title":"Tea Sommelier","search":false});const log = document.getElementById('log');
+const aiB = t => `<div class="ai">${avatar()}<div class="bub body">${t}</div></div>`;
+const meB = t => `<div class="me"><div class="bub body">${esc(t)}</div></div>`;
+const pick = (id, pct, why, recipe) => { const p = P(id); return `<div class="pick"><div class="row" style="--g:12px;align-items:flex-start"><img src="${img(p.hero)}" alt=""><div class="grow stack" style="--g:2px"><span class="pill">${pct}% match</span><p class="pname">${esc(p.name)}</p><p class="caption muted">${money(p.price)} · ${esc(CARD[id])}</p></div></div><p class="body">${why}</p><div class="row caption" style="--g:6px;background:var(--ivory);border-radius:8px;padding:6px 10px">${ic('clock', 'i16')}${recipe}</div><div class="row" style="--g:8px"><button class="btn sm" style="flex:1" onclick="addToBag('${id}')">Add to bag</button><a class="btn out sm" style="flex:1;border-color:var(--line)" href="product.html?id=${id}">Details</a></div></div>`; };
+const add = h => { log.insertAdjacentHTML('beforeend', h); };
+add(aiB('Hi Ana, I’m your Tea Sommelier. Tell me a moment, a mood or a flavour, and I’ll find your cup.'));
+add(meB('Something light after lunch. Not bitter — I usually drink green tea.'));
+add(aiB('Got it: light body, low bitterness, and you already enjoy green tea. These two fit best:'));
+add(`<div class="ind stack" style="--g:10px">${pick('P03', 92, 'Soft and sweet with very little bitterness — a gentle step over from green tea.', '5g · 150ml · 90–95°C · 10–20 s')}${pick('P09', 88, 'One pearl per cup, no scale needed. Easy at the office or on the go.', '1 pearl · 150ml · 90–95°C · 10–20 s')}</div>`);
+add(`<div class="ind chips">${['Compare the two', 'Under $15', 'Lower caffeine', 'Gift ideas'].map(r => `<button class="reply" data-r="${r}">${r}</button>`).join('')}</div>`);
+add(meB('Compare the two'));
+add(aiB('Here’s how they differ. Cost per cup is based on the recipe above.'));
+add(`<div class="ind"><div class="card" style="overflow:hidden;padding:0"><div class="cmp" style="background:var(--ivory)"><span></span><b class="label">Bingdao cake</b><b class="label">Tea pearls</b></div><div class="cmp"><span class="muted">Taste</span><span>Soft, sweet, apricot liquor</span><span>Gentle, sweet, easy</span></div><div class="cmp"><span class="muted">Format</span><span>Break off 5g per session</span><span>Pre-portioned 8g pearl</span></div><div class="cmp"><span class="muted">Per cup</span><span>≈ $0.60</span><span>≈ $0.83</span></div><div class="cmp"><span class="muted">Best for</span><span>Slow weekend sessions</span><span>Office and travel</span></div></div></div>`);
+add(`<div class="ind row" style="--g:4px"><span class="caption muted">Was this helpful?</span><button class="ab" style="color:var(--ink);width:44px;height:44px" onclick="toast('Thanks for the feedback')" aria-label="Helpful">${ic('thumbsup', 'i18')}</button><button class="ab" style="color:var(--ink);width:44px;height:44px" onclick="toast('Thanks — we’ll do better')" aria-label="Not helpful">${ic('thumbsdown', 'i18')}</button></div>`);
+add(`<a class="row link" id="team" href="#team" style="--g:8px;justify-content:center;background:var(--ivory);border-radius:12px;min-height:44px;padding:0 12px" onclick="toast('Tea team replies within one business day');return false">${ic('headset', 'i18')}Order question? Chat with our tea team</a>`);
+function answer(q) {
+  const t = q.toLowerCase(); let ids, why;
+  if (/gift/.test(t)) { ids = ['P07', 'P13']; why = 'For a gift, these two arrive ready to give — add the gift box in the size sheet.'; }
+  else if (/\$|under|cheap|budget|price/.test(t)) { ids = ['P04', 'P09']; why = 'Both are under $15 and easy to try.'; }
+  else if (/rich|bold|strong|choc|rain|evening|toast|malty|cocoa/.test(t)) { ids = ['P06', 'P05']; why = 'For something richer, these black teas are warm, malty and smooth.'; }
+  else if (/caffeine|night|late/.test(t)) { ids = ['P03', 'P09']; why = 'White teas tend to feel gentler. Brew them short and light.'; }
+  else if (/friend|host|share/.test(t)) { ids = ['P10', 'P02']; why = 'For a table of friends, a pressed cake or a 100g tin goes a long way.'; }
+  else { ids = ['P03', 'P02']; why = 'Here are two good places to start:'; }
+  add(meB(q)); add(aiB(why));
+  add(`<div class="ind stack" style="--g:10px">${ids.map((id, k) => pick(id, 90 - k * 4, esc(P(id).desc), esc((P(id).records.find(r => /brew/i.test(r[0])) || ['', ''])[1]))).join('')}</div>`);
+  log.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('f').onsubmit = e => { e.preventDefault(); const m = document.getElementById('msg'); if (m.value.trim()) { answer(m.value.trim()); m.value = ''; } };
+log.addEventListener('click', e => { const r = e.target.closest('[data-r]'); if (!r) return; if (r.dataset.r === 'Compare the two') document.querySelector('.cmp').scrollIntoView({ behavior: 'smooth', block: 'center' }); else answer(r.dataset.r); });
+const q0 = new URLSearchParams(location.search).get('q'); if (q0) answer(q0);
+if (location.hash === '#team') document.getElementById('team').scrollIntoView();</script>
+</body></html>

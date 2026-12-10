@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Account · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.tile{flex:1;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.lr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.lr:last-child{border-bottom:0}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / account · Account (685:3948) — sample customer -->
+<main class="content" style="--g:20px">
+  <div class="row" style="--g:16px"><span style="width:64px;height:64px;border-radius:99px;background:var(--ink);display:grid;place-items:center" class="titleL ivory">AL</span><div class="stack" style="--g:2px"><p class="titleL">Ana Lin</p><p class="caption muted">ana.lin@example.com</p></div></div>
+  <div class="row" style="--g:12px;align-items:stretch">
+    <a class="tile" href="#" onclick="toast('Order SS-10428 is on its way');return false">${0}</a>
+  </div>
+</main>
+</div>
+<script>mount({"title":"Account","back":false,"tab":"Account"});document.querySelector('.content > .row:nth-child(2)').innerHTML = [['package', 'Orders', '1 on its way', 'Order SS-10428 is on its way'], ['heart', 'Saved', '4 items', 'Saved items: 4'], ['ret', 'Returns', '1 open', 'One return is open']].map(([i, t, s, m]) => `<button class="tile" onclick="toast('${m}')">${ic(i)}<span class="label">${t}</span><span class="caption muted">${s}</span></button>`).join('');
+document.querySelector('.content').insertAdjacentHTML('beforeend', `
+<a class="stack" href="#" onclick="toast('Tracking: shipped from Yunnan');return false" style="--g:6px;background:var(--celadon);border-radius:16px;padding:16px"><p class="label">Order SS-10428 · Shipped</p><p class="body">Arrives Thu, Dec 18 – Tue, Dec 23</p><p class="link">Track order →</p></a>
+<a class="stack" href="qr.html" style="--g:4px;background:var(--ground);border:1px solid var(--ink);border-radius:12px;padding:8px 16px;min-height:116px;justify-content:center"><p class="pname">Business sign-in</p><p class="body muted">Open the authorised work account sign-in.</p><p class="caption">Merchant and platform access →</p></a>
+<a class="mode" href="compass-result.html" style="padding:16px 10px 16px 16px;gap:12px"><span class="ib">${ic('compass')}</span><span class="grow stack" style="--g:1px"><span class="over">YOUR TEA TYPE</span><span class="label">The Misty-Peak Wanderer</span><span class="caption">Floral · Sweet finish · Low bitterness</span></span>${ic('chevron', 'i20')}</a>
+<div class="card" style="padding:4px 16px">${[['mappin', 'Addresses', '1 saved'], ['card', 'Payment methods', 'Card ending 4242'], ['globe', 'Region & currency', 'US · USD'], ['bell', 'Notifications', 'Shipping only'], ['shield', 'Privacy & cookies', ''], ['mail', 'Help & contact', '', 'chat.html'], ['store', 'Merchant & team sign-in', '', 'qr.html', '商家版 · 运营后台']].map(([i, t, v, h, sub]) => `<a class="lr" href="${h || '#'}" ${h ? '' : `onclick="toast('${t} · sample account');return false"`}>${ic(i)}<span class="grow stack" style="--g:2px"><span class="bodyL">${esc(t)}</span>${sub ? `<span class="caption muted">${sub}</span>` : ''}</span>${v ? `<span class="body muted">${esc(v)}</span>` : ''}${ic('chevron', 'i20')}</a>`).join('')}</div>
+<button class="row link" style="--g:10px;min-height:44px" onclick="toast('Signed out (sample)')">${ic('logout', 'i20')}Sign out</button>
+<p class="caption muted">Still &amp; Steep · 静沏 · Version 1.0</p>`);</script>
+</body></html>

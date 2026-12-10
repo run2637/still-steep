@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Tea collection · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / collection · Tea collection (80:2153); filtered states 80:2258 Raw Pu’er, 93:928 Black tea, 244:2429 White tea -->
+<script>
+const F = { raw: ['Raw Pu’er', 'Six raw Pu’er teas, from loose leaf to pressed cakes.', '531bb3b392', ['P02','P04','P10','P11','P12','P13']], black: ['Black tea', 'Two black teas from Lincang.', '1f75d16770', ['P05','P06']], white: ['White tea', 'Bingdao 200g cake or Dijie 12-pearl box.', '4acedc40d9', ['P03','P09']] };
+const f = F[new URLSearchParams(location.search).get('f')];
+if (f) { document.body.dataset.t = f[0]; document.title = f[0] + ' · Still & Steep'; }
+</script>
+<main class="content">
+  <script>document.write(cats('Tea'))</script>
+  <h2 class="headline"><script>document.write(f ? f[0] : 'Tea, from Yunnan.')</script></h2>
+  <p class="btn-t muted"><script>document.write(f ? f[1] : 'Ten teas. Distinct origins and formats.')</script></p>
+  <script>document.write(`<img class="photo" src="img/${f ? f[2] : 'b7c797c3f7'}.jpg" alt="" style="height:160px">`)</script>
+  <script>if (!f) document.write(`<div class="row" style="--g:12px"><a class="btn cel" href="collection.html?f=raw">Raw Pu’er</a><a class="btn cel" href="collection.html?f=black">Black tea</a><a class="btn cel" href="collection.html?f=white">White tea</a></div>` + packEntry('Tea, thoughtfully packed', 'How we pack each tea so it arrives fresh.'))</script>
+  <div class="stack" style="--g:32px"><script>document.write(grid(f ? f[3] : ['P02','P03','P04','P05','P06','P09','P10','P11','P12','P13'], { fixed: true }))</script></div>
+  <script>document.write(brandFoot())</script>
+</main>
+</div>
+<script>mount({"title":document.body.dataset.t||"Tea collection","tab":"Shop"});</script>
+</body></html>

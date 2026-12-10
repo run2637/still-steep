@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Pairing studio · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.dish{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:99px;background:var(--white);border:1px solid var(--line);font:500 14px/22px var(--dm)}
+.dish[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.bridge{position:relative;height:166px;width:318px;max-width:100%;margin:0 auto}
+.bridge .d,.bridge .t{position:absolute;top:8px;width:104px;height:104px;border-radius:50%}
+.bridge .d{left:22px;background:var(--clay);display:grid;place-items:center;color:var(--ivory)}
+.bridge .t{left:192px;object-fit:cover;border:3px solid var(--white)}
+.notes{position:absolute;left:119px;top:14px;width:80px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.note{padding:3px 10px;border-radius:99px;background:var(--celadon);border:2px solid var(--white);font:400 12px/18px var(--dm);white-space:nowrap}
+.bridge .l1,.bridge .l2{position:absolute;top:122px;width:104px;text-align:center}
+.bridge .l1{left:22px}.bridge .l2{left:192px}
+.course{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--white)}
+.course img{width:44px;height:44px;border-radius:99px;object-fit:cover;flex:none}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / ai-pairing · Pairing studio (728:4677). "Dark chocolate" is the Figma state; other dishes reuse the same card. -->
+<main class="content">
+  <div class="stack" style="--g:8px"><h2 class="headline">What’s on the table?</h2><p class="body muted">Pick a dish or type your own. We’ll pour the tea that suits it.</p></div>
+  <div class="chips" id="dishes"></div>
+  <section class="card stack" style="--g:16px;padding:20px 16px;border-radius:20px" id="pour"></section>
+  <section class="stack" style="--g:0;background:var(--celadon);border-radius:20px;padding:20px 16px 16px">
+    <div class="row" style="--g:10px;align-items:flex-start;padding-bottom:8px"><span class="ic ic-users i22"></span><div class="stack" style="--g:2px"><p class="title">Hosting? Pour a three-course flight</p><p class="caption">One tea per course, chosen to suit each dish.</p></div></div>
+    <a class="course" href="product.html?id=P03"><img src="img/5637860bc4.jpg" alt=""><span class="grow stack" style="--g:1px"><span class="over">STARTER · Steamed dim sum</span><span class="label">Bingdao White Tea</span></span><span class="caption">$24.00</span></a>
+    <a class="course" href="product.html?id=P02"><img src="img/b3f32583bf.jpg" alt=""><span class="grow stack" style="--g:1px"><span class="over">MAIN · Spicy noodles</span><span class="label">Mu Chun Raw Pu’er</span></span><span class="caption">$12.00</span></a>
+    <a class="course" href="product.html?id=P06"><img src="img/464a8ed019.jpg" alt=""><span class="grow stack" style="--g:1px"><span class="over">DESSERT · Dark chocolate</span><span class="label">Snow Mountain Black Tea</span></span><span class="caption">$18.00</span></a>
+    <div class="row" style="padding-top:12px"><div class="grow stack" style="--g:0"><p class="caption">3 teas</p><p class="price">$54.00</p></div><button class="btn sm" style="width:auto;padding:0 20px" id="flight">Add flight to bag</button></div>
+  </section>
+  <div class="row" style="--g:10px;align-items:flex-start"><span class="ic ic-info i18"></span><p class="caption muted">Pairings are flavour suggestions, not dietary advice. Check ingredients if you have allergies.</p></div>
+</main>
+</div>
+<script>mount({"title":"Pairing studio","tab":"Shop"});const D = {
+  'Dim sum': ['P03', 91, ['honey', 'flowers', 'apricot'], 'A soft, sweet white tea lifts delicate steamed flavours without covering them.', '5g · 150ml · 90–95°C · 10–20 s'],
+  'Dark chocolate': ['P06', 93, ['cocoa', 'malt', 'dried fruit'], 'Malty, cocoa-like notes in the tea echo the chocolate, and its gentle tannins refresh your palate between bites.', '4g · 150ml · 85–90°C · 5–10 s'],
+  'Cheese board': ['P05', 88, ['malt', 'honey', 'stone fruit'], 'A bright single-tree black tea cuts through rich cheese and keeps each bite fresh.', '3–5g · 150ml · 85–90°C · 5–10 s'],
+  'Spicy noodles': ['P02', 89, ['floral', 'fresh', 'sweet return'], 'A fresh raw Pu’er cools the heat and leaves a sweet finish after each mouthful.', '5g · 150ml · 95–100°C · 5–10 s'],
+  'Fruit tart': ['P09', 90, ['honey', 'fruit', 'blossom'], 'Honeyed white tea pearls match the fruit and keep the pastry light.', '1 pearl · 150ml · 90–95°C · 10–20 s'],
+  'Grilled fish': ['P04', 87, ['clean', 'green', 'mineral'], 'A clean single-tree raw tea balances smoky char and lifts the fish.', '7g · 150–200ml · 95–100°C · 5–10 s']
+};
+let cur = 'Dark chocolate';
+function render() {
+  document.getElementById('dishes').innerHTML = Object.keys(D).map(k => `<button class="dish" aria-pressed="${k === cur}" data-d="${k}">${k === cur ? ic('check', 'i16') : ''}${k}</button>`).join('') + `<a class="dish" href="chat.html" style="background:none;border-color:var(--muted);padding-left:12px">${ic('plus', 'i16')}Type a dish</a>`;
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cur = b.dataset.d; render(); });
+  const [id, pct, notes, why, recipe] = D[cur], p = P(id), nm = p.name.split(' ');
+  document.getElementById('pour').innerHTML = `<div class="row" style="--g:8px">${avatar()}<p class="over muted grow">PERFECT POUR · ${pct}% PAIRING</p></div>
+  <div class="bridge"><span class="d">${ic('utensils', 'i36')}</span><a href="product.html?id=${id}"><img class="t" src="${img(p.hero)}" alt="${esc(p.name)}"></a><div class="notes">${notes.map(n => `<span class="note">${n}</span>`).join('')}</div><p class="label l1">${cur}</p><p class="label l2">${esc(nm.slice(0, 2).join(' '))}<br>${esc(nm.slice(2).join(' '))}</p></div>
+  <p class="body">${why}</p>
+  <div class="row" style="--g:8px;background:var(--ivory);border-radius:8px;padding:8px 12px">${ic('clock', 'i16')}<span class="caption">${recipe}</span></div>
+  <a class="row" href="product.html?id=P08" style="--g:12px;padding-top:12px;border-top:1px solid var(--line)"><img src="img/43d113ea22.jpg" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover"><span class="grow stack" style="--g:2px"><span class="over muted">SERVE IT IN</span><span class="label">Handmade Glazed Gaiwan · $49.00</span><span class="caption muted">A small 130ml gaiwan keeps each pour short and aromatic.</span></span>${ic('chevron', 'i20')}</a>
+  <div class="stack" style="--g:10px"><button class="btn sys" id="addTea">Add tea to bag · ${money(p.price)}</button><a class="btn neu" href="chat.html?q=${encodeURIComponent('Why ' + p.name + ' with ' + cur + '?')}">Ask the Sommelier why</a></div>`;
+  document.getElementById('addTea').onclick = () => addToBag(id, 0, 0, 1);
+}
+render();
+document.getElementById('flight').onclick = () => { ['P03', 'P02', 'P06'].forEach(x => { const b = readBag(); const l = b.find(y => y.id === x && !y.sku && !y.gift); if (l) l.qty++; else b.push({ id: x, sku: 0, gift: 0, qty: 1 }); writeBag(b); }); toast('Flight added · 3 teas'); };</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Yunnan coffee · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.fchip{height:48px;border-radius:99px;border:1px solid var(--line);background:var(--ivory);color:var(--ink);font:500 14px/22px var(--dm);padding:0 8px;flex:1}
+.fchip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.proc{background:var(--celadon);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.proc img{height:136px;width:100%;object-fit:cover;border-radius:8px}
+.proc[hidden]{display:none}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / coffee · Yunnan coffee (182:6191) -->
+<main class="content" style="--g:16px">
+  <script>document.write(cats('Yunnan coffee'))</script>
+  <p class="over" style="color:var(--amber)">YUNNAN / COFFEE</p>
+  <h2 class="headline">A new Yunnan ritual.</h2>
+  <p class="btn-t muted">From Yunnan, into your everyday cup.</p>
+  <img class="photo" src="img/df8643aa9f.jpg" alt="A cup of Yunnan coffee" style="height:166px">
+  <script>document.write(packEntry('Yunnan coffee packaging', 'Washed, natural and honey formats.', 'packaging.html', 'cef688ac23'))</script>
+  <p class="body muted">Processing method</p>
+  <div class="row" style="--g:8px" role="group" aria-label="Processing method">
+    <button class="fchip" style="flex:0 0 62px" data-p="all" aria-pressed="true">All</button><button class="fchip" data-p="washed" aria-pressed="false">Washed</button><button class="fchip" data-p="natural" aria-pressed="false">Natural</button><button class="fchip" data-p="honey" aria-pressed="false">Honey</button>
+  </div>
+  <p class="body muted">Variety</p>
+  <div class="row" style="--g:12px" role="group" aria-label="Variety">
+    <button class="fchip" aria-pressed="false">Catimor</button><button class="fchip" aria-pressed="false">Typica</button><button class="fchip" aria-pressed="false">Bourbon</button>
+  </div>
+  <h2 class="titleL">Explore by processing method</h2>
+  <div class="stack" style="--g:16px">
+    <a class="proc" data-k="washed" href="#"><img src="img/342a5a4356.jpg" alt=""><p class="titleL">Washed</p><p class="body variant">Yunnan coffee</p><p class="body" style="color:var(--amber2)">Explore category →</p></a>
+    <a class="proc" data-k="natural" href="#"><img src="img/60d0027729.jpg" alt=""><p class="titleL">Natural</p><p class="body variant">Yunnan coffee</p><p class="body" style="color:var(--amber2)">Explore category →</p></a>
+    <a class="proc" data-k="honey" href="#"><img src="img/bebd2b8be6.jpg" alt=""><p class="titleL">Honey</p><p class="body variant">Yunnan coffee</p><p class="body" style="color:var(--amber2)">Explore category →</p></a>
+  </div>
+  <section class="stack" style="--g:20px">
+    <h2 class="titleL">Coffee accessories</h2>
+    <p class="body muted">Handmade ceramic mugs to complete your coffee ritual.</p>
+    <script>document.write(card('P01', { wide: true, photo: '6f5d2270ba' }))</script>
+  </section>
+  <script>document.write(brandFoot(true))</script>
+</main>
+</div>
+<script>mount({"title":"Yunnan coffee","tab":"Shop"});document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-p]').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('.proc').forEach(c => c.hidden = b.dataset.p !== 'all' && c.dataset.k !== b.dataset.p); });
+document.querySelectorAll('.proc').forEach(c => c.onclick = e => { e.preventDefault(); document.querySelector(`[data-p="${c.dataset.k}"]`).click(); window.scrollTo({ top: document.querySelector('[data-p]').getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' }); });
+document.querySelectorAll('.fchip:not([data-p])').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));</script>
+</body></html>

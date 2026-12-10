@@ -1,81 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Product · Still &amp; Steep</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
-<style>
-.app{padding-bottom:100px}
-.gallery{aspect-ratio:1;border-radius:0;margin:0 -20px}
-.head{display:grid;gap:6px}
-.head h2{font:500 36px/1.05 var(--display)}
-.price{font:600 22px var(--ui)}
-.opts{display:grid;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--white);cursor:pointer;min-height:56px;text-align:left;width:100%}
-.opt[aria-checked=true]{border:2px solid var(--ink)}
-.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
-.opt[aria-checked=true] .dot{border:6px solid var(--ink)}
-.opt span{flex:1}
-.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;font-size:15px}
-.kv dt{color:var(--muted)}.kv dd{margin:0}
-.arrives{display:flex;gap:14px;align-items:center}
-.box{width:64px;height:64px;border-radius:12px;background:var(--celadon);display:grid;place-items:center;flex:none}
-.ask{display:flex;gap:12px;align-items:center;text-decoration:none}
-.ask .av{width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
-.ask .av svg{width:32px;height:32px}
-.actionbar .sum{display:grid;line-height:1.2}
-.actionbar .sum small{color:var(--muted);font-size:12px}
-.actionbar .sum b{font-size:18px}
-</style>
-</head>
-<body>
-<div class="app">
-  <div id="top"></div>
-  <main class="page" id="main"></main>
-  <div class="actionbar"><div class="sum"><small id="sumLabel">Total</small><b id="sum"></b></div><button class="btn" id="add" type="button">Add to bag</button></div>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Product details · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.hero-ph{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px}
+.sku{background:var(--celadon);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.rec{display:flex;flex-direction:column;gap:4px}
+.val{font:500 15px/22px var(--dm)}
+.arrive img{height:180px;width:100%;object-fit:cover;border-radius:12px}
+.gal img{width:100%;height:220px;object-fit:contain;border-radius:12px}
+.ask{display:flex;align-items:center;gap:12px;padding:14px 10px 14px 14px;border-radius:16px;background:var(--white);border:1px solid var(--line)}
+.units{display:grid;grid-template-columns:repeat(4,22px);gap:8px}
+.units i{width:22px;height:22px;border-radius:11px;background:var(--celadon);border:1px solid var(--ink)}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / product-Pxx (P02 80:2363 … P08 225:5582) and WEB-M / sku · Choose size sheet (80:2538). Product detail hides the tab bar (Figma tab bar note). -->
+<main class="content" id="pd"></main>
+<div class="action"><div class="in"><button class="btn" id="act" type="button"></button></div></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"></div>
 </div>
-<script src="app.js"></script>
-<script>
-{
-  const id = new URLSearchParams(location.search).get('id') || 'p03';
-  const p = byId(id) || byId('p03');
-  document.title = `${p.name} · Still & Steep`;
-  document.getElementById('top').outerHTML = topbar('Product details');
-  const options = p.id==='p02' ? [['50g tin',12],['100g tin',22]] : [[p.size,p.price]];
-  let sel = 0;
-  const main = document.getElementById('main');
-  main.innerHTML = `
-    <div class="ph gallery" style="background-image:url('${img(p.id)}')" role="img" aria-label="${esc(p.name)}"></div>
-    <section class="head">
-      <span class="overline">${esc(p.cat)}</span>
-      <h2>${esc(p.name)}</h2>
-      <span class="muted small">${esc(p.cn)} · ${esc(p.maker)}</span>
-      <span class="price" id="price"></span>
-      <p style="margin:4px 0 0">${esc(p.note)}</p>
-    </section>
-    <section class="sec">
-      <h3 style="font:500 18px var(--ui)">Sizes &amp; options</h3>
-      <div class="opts" role="radiogroup" aria-label="Size">${options.map((o,i)=>`<button class="opt" type="button" role="radio" data-i="${i}" aria-checked="${i===0}"><i class="dot"></i><span>${esc(o[0])}</span><b>${money(o[1])}</b></button>`).join('')}</div>
-      <p class="small muted" style="margin:0">Prices in USD. Duties &amp; taxes for your destination are shown and prepaid at checkout.</p>
-    </section>
-    <section class="card sec">
-      <h3 style="font:500 18px var(--ui)">${p.type==='tea'?'How to brew':'Material &amp; care'}</h3>
-      <dl class="kv"><dt>${p.type==='tea'?'Recipe':'Made of'}</dt><dd>${esc(p.brew)}</dd><dt>Ships from</dt><dd>Yunnan, China · within 3 days</dd><dt>Delivery</dt><dd>Standard 7–12 business days · DHL Express 3–5</dd></dl>
-    </section>
-    <section class="card arrives">
-      <div class="box" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2f4a3a" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
-      <div><b>How it arrives</b><p class="small muted" style="margin:2px 0 0">Packed in a kraft shipping carton. Choose a gift box (+$8.00) at checkout.</p></div>
-    </section>
-    <a class="card ask" href="guide.html"><span class="av">${MARK}</span><span><b>Ask about this ${p.type==='tea'?'tea':'piece'}</b><br><span class="small muted">Brewing, food pairings or gift ideas — answers in seconds</span></span></a>`;
-  const opts = main.querySelectorAll('.opt');
-  function paint(){ opts.forEach((o,i)=>o.setAttribute('aria-checked', String(i===sel))); const pr = options[sel][1]; document.getElementById('price').textContent = (options.length>1 && sel===0 ? 'From ' : '') + money(pr); document.getElementById('sum').textContent = money(pr); document.getElementById('sumLabel').textContent = options[sel][0]; }
-  opts.forEach(o => o.addEventListener('click', () => { sel = +o.dataset.i; paint(); }));
-  paint();
-  document.getElementById('add').addEventListener('click', () => addToBag(p.id + (options.length>1 ? ':' + sel : '')));
+<script>mount({"title":"Product details"});const p = P(new URLSearchParams(location.search).get('id')) || P('P02');
+document.title = p.name + ' · Still & Steep'; document.querySelector('.app').classList.add('has-action');
+const rec = ([k, v, ks]) => `<div class="rec"><p class="${ks === 'Body' ? 'body' : 'caption'} muted">${esc(k)}</p><p class="val">${esc(v)}</p></div><div class="divider"></div>`;
+const gal = p.gallery.map(g => Array.isArray(g) ? g : [g, '']);
+let galHTML = '';
+for (let i = 0; i < gal.length; i += 2) galHTML += `<div class="grid2">${gal.slice(i, i + 2).map(([h, c]) => `<figure class="stack gal" style="--g:8px;margin:0"><img src="${img(h)}" alt="${esc(c || p.name)}" loading="lazy">${c ? `<figcaption class="caption muted">${esc(c)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+const askHTML = `<a class="ask" href="chat.html">${avatar()}<div class="grow stack" style="--g:2px"><p class="label">Ask about this ${p.piece ? 'piece' : 'tea'}</p><p class="caption muted">${p.piece ? 'Care, sizes and which teas suit it — answers in seconds' : 'Brewing, food pairings or gift ideas — answers in seconds'}</p></div>${ic('chevron', 'i20')}</a>`;
+const gap = p.footerFirst ? 16 : 20;
+document.getElementById('pd').innerHTML = `
+<section class="stack" style="--g:${gap}px">
+  <p class="over muted">${esc(p.over)}</p><h2 class="headline">${esc(p.name)}</h2>
+  ${p.pack ? `<div class="stack" style="--g:8px"><img src="${img(p.hero)}" alt="Packaging concepts" style="width:100%;height:auto;object-fit:contain"><p class="body">Packaging concepts · three directions</p></div>` : `<img class="hero-ph" src="${img(p.hero)}" alt="${esc(p.name)}">`}
+  <p class="body muted">${esc(p.maker)}</p><p class="bodyL">${esc(p.desc)}</p><p class="bodyL">${esc(p.size)}</p><p class="priceL">${esc(p.priceLabel)}</p>
+  ${p.ship.map(s => `<p class="body muted">${esc(s)}</p>`).join('')}
+</section>
+<section class="stack" style="--g:${gap}px">
+  <div class="divider"></div><h2 class="titleL">Sizes &amp; options</h2>
+  ${p.skus.map(([l, c, pr]) => `<div class="sku"><p class="bodyL">${esc(l)}</p><p class="over">${esc(c)}</p><p class="${p.skuPriceBody ? 'body' : 'caption'}">${money(pr)}</p></div>`).join('')}
+  ${p.skuNote === '' ? '' : `<p class="body muted">${NOTE_USD}</p>`}
+</section>
+${p.pearls ? `<section class="stack" style="--g:12px"><p class="pname">The measure of a box</p><div class="row" style="--g:16px;align-items:center"><div class="stack" style="--g:4px"><p class="display" style="font-size:44px;line-height:48px">12</p><p class="link">pearls / box</p></div><div class="units" aria-hidden="true">${'<i></i>'.repeat(12)}</div></div><p class="link">8g each  ·  96g in total</p></section>` : ''}
+<section class="stack" style="--g:${gap}px">
+  <div class="divider"></div><h2 class="titleL">${esc(p.infoTitle || 'Material, origin & care')}</h2>
+  ${p.records.map(rec).join('')}
+  <p class="val">${esc(p.care)}</p>${p.note ? `<p class="body muted">${esc(p.note)}</p>` : ''}
+</section>
+${p.origin ? originEntry() : ''}
+<a class="card arrive stack" href="packaging.html" style="--g:12px;padding:16px"><img src="${img(CARTON)}" alt="Kraft shipping carton with moulded insert"><p class="title">How it arrives</p><p class="body muted">Packed in a kraft shipping carton with a moulded insert. Choose gift packaging when you add it to your bag — gift box, carry bag and handwritten card.</p><p class="link">See packaging editions →</p></a>
+<section class="stack" style="--g:${gap}px"><h2 class="titleL">A closer look</h2>${p.galleryNote ? `<p class="body">${esc(p.galleryNote)}</p>` : ''}${galHTML}</section>
+${p.footerFirst ? brandFoot() + askHTML : askHTML + `<a class="body muted" href="chat.html">Need help choosing? Message our tea team — we reply within one business day.</a>` + brandFoot()}`;
+const act = document.getElementById('act'); act.textContent = p.action;
+/* sheet */
+const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+let st = { sku: 0, gift: 0, qty: 1 };
+const metas = p.id === 'P02' ? ['In stock · About 10 brews', 'In stock · Best value · About 20 brews'] : p.skus.map(() => 'In stock');
+function renderSheet() {
+  const unit = p.skus[st.sku][2] + (st.gift ? 8 : 0);
+  sheet.innerHTML = `<div class="handle"><i></i></div>
+  <div class="row" style="justify-content:space-between"><h2 class="titleL" id="shT">${p.kind === 'tea' ? 'Size' : 'Option'} &amp; packaging</h2><button class="ab" style="color:var(--ink);width:44px;height:44px" id="shX" aria-label="Close">${ic('close')}</button></div>
+  <div class="row"><img src="${img(p.hero)}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div class="grow stack" style="--g:2px"><p class="pname">${esc(p.name)}</p><p class="caption muted">${p.id === 'P02' ? 'Raw Pu’er · 2026 spring harvest' : esc(p.size)}</p></div></div>
+  <div class="stack" role="radiogroup" aria-label="Size" style="--g:16px">${p.skus.map(([l, c, pr], i) => `<button class="opt" role="radio" aria-checked="${i === st.sku}" data-sku="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${esc(l)}</span><span class="caption muted">${esc(metas[i])}</span></span><span class="price">${money(pr)}</span></button>`).join('')}</div>
+  <p class="label">Packaging</p>
+  <div class="stack" role="radiogroup" aria-label="Packaging" style="--g:16px">${[['Standard packaging', 'Kraft carton with protective insert', 'Included'], ['Gift box', 'Rigid gift box, carry bag and handwritten card', '+$8.00']].map(([t, m, v], i) => `<button class="opt" role="radio" aria-checked="${i === st.gift}" data-gift="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${t}</span><span class="caption muted">${m}</span></span><span class="price">${v}</span></button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><p class="label">Quantity</p><span class="stepper"><button data-q="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><b>${st.qty}</b><button data-q="1" aria-label="Increase">${ic('plus', 'i20')}</button></span></div>
+  <div class="row" style="--g:8px">${ic('truck', 'i20')}<p class="caption muted">Ships from Yunnan within 3 days · Free over $80</p></div>
+  <button class="btn sys" id="shAdd">Add to bag · ${money(unit * st.qty)}</button>`;
+  sheet.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => { st.sku = +b.dataset.sku; renderSheet(); });
+  sheet.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { st.gift = +b.dataset.gift; renderSheet(); });
+  sheet.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.qty = Math.max(1, st.qty + +b.dataset.q); renderSheet(); });
+  document.getElementById('shX').onclick = closeSheet;
+  document.getElementById('shAdd').onclick = () => { addToBag(p.id, st.sku, st.gift, st.qty); closeSheet(); };
 }
-</script>
-</body>
-</html>
+function openSheet() { renderSheet(); sheet.classList.add('on'); scrim.classList.add('on'); document.getElementById('shX').focus(); }
+function closeSheet() { sheet.classList.remove('on'); scrim.classList.remove('on'); act.focus(); }
+scrim.onclick = closeSheet; document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+act.onclick = () => p.sheet ? openSheet() : addToBag(p.id, 0, 0, 1);</script>
+</body></html>

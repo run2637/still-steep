@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Taste compass · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.seg{display:flex;gap:4px}.seg i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.tiles{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.tile img{height:168px;width:100%;object-fit:cover}
+.tile span{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
+.tile:active{border-color:var(--ink)}
+.or{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:44px;height:44px;border-radius:99px;background:var(--ink);border:3px solid var(--white);color:var(--ivory);display:grid;place-items:center;font:600 14px/20px var(--dm);pointer-events:none}
+.sec{height:48px;border-radius:8px;background:var(--white);border:1px solid var(--line);font:500 14px/22px var(--dm);flex:1}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / ai-compass · Taste compass · This or that (726:4584). Question 3 is the Figma screen; the other five follow the same layout. -->
+<main class="content" style="--g:20px;padding-bottom:24px">
+  <div class="stack" style="--g:8px"><div class="row" style="--g:8px"><p class="label grow" id="qn"></p><p class="caption muted" id="left"></p></div><div class="seg" id="seg"></div></div>
+  <p class="over muted">THIS OR THAT</p>
+  <h2 class="headline" id="qt"></h2>
+  <div class="tiles" id="tiles"></div>
+  <div class="row" style="--g:12px"><button class="sec" data-a="both">Both, equally</button><button class="sec" data-a="none">Neither really</button></div>
+  <div class="row card" style="--g:14px;padding:12px 16px 12px 12px"><span id="mini"></span><div class="grow stack" style="--g:2px"><p class="label">Your compass so far</p><p class="caption muted" id="so"></p></div></div>
+  <button class="link muted u" data-a="skip" style="min-height:44px">Skip this question</button>
+</main>
+</div>
+<script>mount({"title":"Taste compass","search":false});const Q = [
+ ['When you sip, you want…', ['Something gentle', 'Soft, light, easy to drink — think white tea', '1d32f6e9f9', [1, .6, .3, .2, 0, 0]], ['Something bold', 'Full, deep and lingering — think raw Pu’er cakes', '959a123203', [0, 0, .2, .8, .3, .7]]],
+ ['Pick a scent', ['Fresh-cut flowers', 'Floral and green — think spring raw Pu’er', '34733c7387', [1, .3, .5, .4, 0, 0]], ['Warm bakery', 'Toasty and sweet — think black tea', '7a15f2bcff', [0, .8, .2, 0, 1, .2]]],
+ ['Your ideal cup tastes more like…', ['Honey & flowers', 'Soft, sweet, fragrant — think white tea', '5637860bc4', [1, 1, .4, 0, 0, 0]], ['Toast & cocoa', 'Warm, malty, rounded — think black tea', '464a8ed019', [0, .5, .3, 0, 1, .4]]],
+ ['How do you take your time?', ['A slow session', 'Many short infusions from a gaiwan', '43d113ea22', [.3, .2, .3, .6, .2, .6]], ['One easy pot', 'Drop a pearl, pour and go', '2fe4743e34', [.5, .6, .4, .1, .1, .1]]],
+ ['Bitterness is…', ['A no from me', 'Smooth all the way through', 'eec15c93f4', [.6, .8, .4, 0, .2, 0]], ['Fine, if it turns sweet', 'A bitter start with a sweet return', 'c953f51bd7', [.2, .4, .2, 1, .1, .6]]],
+ ['Your perfect setting', ['A misty hillside', 'Cool air, green leaves, clouds rolling in', 'e77cdae6e8', [.8, .3, .6, .5, 0, .3]], ['A cosy evening in', 'Low light, a warm cup, nowhere to be', '4b5b0529a0', [.2, .7, .3, 0, .8, .4]]]
+];
+const AX = ['floral', 'sweet', 'fruity', 'brisk', 'roasty', 'earthy'];
+let i = 0, sum = [0, 0, 0, 0, 0, 0], n = 0;
+const prof = () => n ? sum.map(x => Math.min(1, x / n)) : [.1, .1, .1, .1, .1, .1];
+function show() {
+  const q = Q[i]; document.getElementById('qn').textContent = `Question ${i + 1} of 6`; document.getElementById('left').textContent = i < 4 ? 'About 1 min left' : 'Almost there';
+  document.getElementById('seg').innerHTML = Q.map((_, j) => `<i style="background:${j < i ? 'var(--ink)' : j === i ? 'var(--celadon)' : 'var(--line)'}"></i>`).join('');
+  document.getElementById('qt').textContent = q[0];
+  document.getElementById('tiles').innerHTML = [q[1], q[2]].map((c, k) => `<button class="tile" data-k="${k}"><img src="${img(c[2])}" alt=""><span><b class="label">${c[0]}</b><span class="caption muted" style="padding:0">${c[1]}</span></span></button>`).join('') + '<span class="or">or</span>';
+  document.querySelectorAll('.tile').forEach(t => t.onclick = () => answer(+t.dataset.k));
+  const p = prof(), top = p.map((v, k) => [v, AX[k]]).sort((a, b) => b[0] - a[0]);
+  document.getElementById('mini').innerHTML = radar(p);
+  const left = 6 - i; document.getElementById('so').textContent = n ? `Leaning ${top[0][1]} and ${top[1][1]}. ${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][left]} more to go.` : 'Answer a few questions to see your compass take shape.';
+}
+function answer(k) {
+  const q = Q[i];
+  if (k === 0 || k === 1) { q[k + 1][3].forEach((v, a) => sum[a] += v); n++; }
+  else if (k === 'both') { q[1][3].forEach((v, a) => sum[a] += (v + q[2][3][a]) / 2); n++; }
+  i++; if (i >= Q.length) { try { localStorage.setItem('ss-compass', JSON.stringify(prof())); } catch (e) {} location.href = 'compass-result.html'; } else show();
+}
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(b.dataset.a));
+show();</script>
+</body></html>

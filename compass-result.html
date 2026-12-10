@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Your taste compass · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.persona{position:relative;overflow:hidden;background:var(--ink);color:var(--ivory);border-radius:20px;padding:24px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.persona .deco{position:absolute;left:220px;top:-24px;width:166px;height:166px;opacity:.14;pointer-events:none}
+.trait{padding:6px 12px;border:1px solid var(--ivory);border-radius:99px;font:400 12px/18px var(--dm)}
+.match{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.match img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / ai-profile · Your taste compass (727:4598) -->
+<main class="content">
+  <section class="persona">
+    <img class="deco" src="ic/mark-reverse.png" alt="">
+    <p class="over onink">YOUR TEA TYPE</p>
+    <h2 class="display">The Misty-Peak Wanderer</h2>
+    <p class="body">You love gentle, fragrant cups with a sweet finish — and you’d rather sip slowly than be jolted awake.</p>
+    <div class="chips"><span class="trait">Floral</span><span class="trait">Sweet finish</span><span class="trait">Low bitterness</span><span class="trait">Light body</span></div>
+    <button class="btn" id="share" style="background:var(--ivory);border-color:var(--ivory);color:var(--ink);min-height:44px;font:500 14px/22px var(--dm)"><span class="ic ic-share i18"></span>Share my tea type</button>
+  </section>
+  <section class="card stack" style="--g:4px;padding:20px 16px 16px;align-items:center">
+    <h2 class="title" style="align-self:stretch">Your flavour profile</h2>
+    <div id="radar"></div>
+    <p class="caption muted center">Based on 6 answers. The further a point reaches, the more you enjoy it.</p>
+  </section>
+  <section>
+    <h2 class="title" style="padding-bottom:8px">Teas that match you</h2>
+    <a class="match" href="product.html?id=P03"><img src="img/5637860bc4.jpg" alt=""><span class="grow stack" style="--g:2px"><span class="label">Bingdao White Tea</span><span class="caption muted">94% match · $24.00 · 200g cake</span></span><span class="ic ic-chevron i20"></span></a>
+    <a class="match" href="product.html?id=P09"><img src="img/eec15c93f4.jpg" alt=""><span class="grow stack" style="--g:2px"><span class="label">Dijie White Tea Pearls</span><span class="caption muted">90% match · $10.00 · 12 pearls</span></span><span class="ic ic-chevron i20"></span></a>
+    <a class="match" href="product.html?id=P02"><img src="img/b3f32583bf.jpg" alt=""><span class="grow stack" style="--g:2px"><span class="label">Mu Chun Raw Pu’er</span><span class="caption muted">81% match · from $12.00 · 50g tin</span></span><span class="ic ic-chevron i20"></span></a>
+  </section>
+  <a class="mode" href="product.html?id=P06" style="gap:14px"><img src="img/464a8ed019.jpg" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover"><span class="grow stack" style="--g:2px"><span class="over">WILDCARD · 62% MATCH</span><span class="label">Snow Mountain Black Tea</span><span class="caption">Outside your comfort zone, but its sweetness may surprise you. $18.00</span></span><span class="ic ic-chevron i20"></span></a>
+  <div class="stack" style="--g:12px"><a class="btn sys" href="chat.html">Chat about my results</a><a class="btn neu" href="compass.html">Retake the compass</a></div>
+  <div class="row" style="--g:10px;align-items:flex-start"><span class="ic ic-shield i18"></span><p class="caption muted">Your compass is saved to your account to improve recommendations. Delete it anytime in Account → Privacy.</p></div>
+</main>
+</div>
+<script>mount({"title":"Your taste compass","tab":"Shop"});let v = FIGMA_PROFILE; try { const s = JSON.parse(localStorage.getItem('ss-compass')); if (Array.isArray(s) && s.length === 6) v = s; } catch (e) {}
+document.getElementById('radar').innerHTML = radar(v, true);
+document.getElementById('share').onclick = async () => { const t = 'My tea type: The Misty-Peak Wanderer · Still & Steep'; try { if (navigator.share) await navigator.share({ title: 'Still & Steep', text: t, url: location.href }); else { await navigator.clipboard.writeText(t + ' ' + location.href); toast('Link copied'); } } catch (e) {} };</script>
+</body></html>

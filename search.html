@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Search · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.sfield{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border:1.5px solid var(--ink);border-radius:99px;background:var(--white)}
+.sfield input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 16px/24px var(--dm);color:var(--ink)}
+.sfield input::placeholder{color:var(--muted)}
+.fc{height:44px;padding:0 16px;border-radius:99px;background:var(--paper);font:500 14px/20px var(--dm);color:var(--ink);display:inline-flex;align-items:center}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / search · Search (685:3749); no-results state 80:3203 -->
+<main class="content" style="--g:20px">
+  <form class="sfield" role="search" onsubmit="return go()"><span class="ic ic-search i20"></span><input id="q" type="search" placeholder="Search teas, teaware and origins" aria-label="Search teas, teaware and origins" autocomplete="off"></form>
+  <div id="res" class="stack" style="--g:20px" hidden></div>
+  <div id="idle" class="stack" style="--g:20px">
+    <a class="mode" href="guide.html" style="padding:14px 10px 14px 14px;gap:12px"><script>document.write(avatar())</script><span class="grow stack" style="--g:2px"><span class="label">Can’t name it? Describe it</span><span class="caption">Tell Tea Sommelier the taste you want — it finds the tea</span></span><span class="ic ic-chevron i20"></span></a>
+    <div class="row" style="justify-content:space-between"><p class="label">Recent</p><button class="link muted u" onclick="document.getElementById('recent').remove();this.remove()">Clear</button></div>
+    <div class="chips" id="recent"><a class="fc" href="collection.html?f=white">white tea</a><a class="fc" href="teaware.html">gaiwan</a><a class="fc" href="product.html?id=P03">Bingdao</a></div>
+    <p class="label">Shop by taste</p>
+    <div class="chips"><a class="fc" href="collection.html?f=white">Floral &amp; fresh</a><a class="fc" href="product.html?id=P09">Honeyed</a><a class="fc" href="collection.html?f=raw">Rich &amp; earthy</a><a class="fc" href="collection.html?f=black">Bright &amp; fruity</a></div>
+    <p class="label">Popular searches</p>
+    <div class="card" style="padding:4px 16px"><script>document.write([['Raw Pu’er cakes','4 teas · from $13.00','collection.html?f=raw'],['Tasting packs','Start from $9.00','product.html?id=P04'],['Jianshui zitao teaware','Hand-carved gaiwans','teaware.html'],['How to brew white tea','Guide · 4 min read','brew.html']].map(([t,s,h]) => `<a class="listrow" href="${h}">${ic('search')}<span class="grow stack" style="--g:2px"><span class="bodyL">${t}</span><span class="caption muted">${s}</span></span>${ic('chevron','i20')}</a>`).join(''))</script></div>
+  </div>
+</main>
+</div>
+<script>mount({"title":"Search","search":false,"tab":"Shop"});const q = document.getElementById('q'), res = document.getElementById('res'), idle = document.getElementById('idle');
+function go() { run(); return false; }
+function run() {
+  const t = q.value.trim().toLowerCase(); idle.hidden = !!t; res.hidden = !t; if (!t) return;
+  const hits = PRODUCTS.filter(p => [p.name, p.over, p.desc, p.size, p.maker].join(' ').toLowerCase().includes(t)).map(p => p.id);
+  res.innerHTML = hits.length ? `<p class="label">${hits.length} result${hits.length > 1 ? 's' : ''} for “${esc(q.value.trim())}”</p><div class="stack" style="--g:24px">${grid(hits)}</div>`
+    : `<p class="titleL">No results for “${esc(q.value.trim())}”</p><p class="body muted">Try a tea type instead.</p><div class="chips"><a class="fc" href="collection.html?f=white">White tea</a><a class="fc" href="collection.html?f=raw">Raw Pu'er</a><a class="fc" href="collection.html?f=black">Black tea</a></div><a class="mode" href="guide.html" style="padding:14px">${avatar()}<span class="grow label">Describe it to Tea Sommelier instead</span>${ic('chevron','i20')}</a>`;
+}
+q.addEventListener('input', run); q.focus();</script>
+</body></html>

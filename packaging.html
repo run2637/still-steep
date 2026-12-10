@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Packaging collection · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.ed{height:40px;padding:0 16px;border-radius:99px;background:var(--white);border:1px solid var(--line);font:500 14px/22px var(--dm);color:var(--ink)}
+.ed[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-right:-20px;padding-right:20px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car a{flex:0 0 260px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.car img{width:260px;height:173px;object-fit:cover;border-radius:12px}
+.th{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.th img{width:100%;height:42px;object-fit:cover;border-radius:6px;opacity:.6}
+.th[aria-pressed=true] img{opacity:1;outline:2px solid var(--ink);outline-offset:0}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / packaging · Packaging collection (619:2638); edition chips switch the carton (Figma 712:490…712:803) -->
+<main class="content" style="--g:32px;padding-bottom:24px">
+  <p class="over">PACKAGING / STILL &amp; STEEP</p>
+  <h2 class="display">Made for the ritual.</h2>
+  <p class="bodyL">Explore packaging concepts for Yunnan tea, coffee and handmade ceramics.</p>
+  <section class="stack" style="--g:14px">
+    <p class="over muted">Packaging editions</p>
+    <h2 class="titleL">Choose a packaging edition</h2>
+    <p class="body muted">Five editions dress the full range — tea, teaware and coffee. Pick one to see every pack.</p>
+    <div class="chips" id="eds"></div>
+    <div class="stack" style="--g:2px;padding-top:4px"><p class="title" id="edN"></p><p class="caption muted" id="edD"></p></div>
+    <div class="car">
+      <a href="collection.html?f=raw"><img src="img/da832637f0.jpg" alt=""><p class="label">Tea cakes</p><p class="caption muted">Five pressed cakes</p></a>
+      <a href="collection.html"><img src="img/35e64862ba.jpg" alt=""><p class="label">Loose leaf</p><p class="caption muted">Three teas, four sizes</p></a>
+      <a href="product.html?id=P09"><img src="img/84200fc424.jpg" alt=""><p class="label">Dijie tasting set</p><p class="caption muted">Tasting sachets and 12 pearls</p></a>
+      <a href="teaware.html"><img src="img/c28f03ec2d.jpg" alt=""><p class="label">Teaware</p><p class="caption muted">Protective boxes for cups and gaiwans</p></a>
+      <a href="coffee.html"><img src="img/7cb78e08c7.jpg" alt=""><p class="label">Yunnan coffee</p><p class="caption muted">Washed, natural and honey</p></a>
+    </div>
+  </section>
+  <section class="stack" style="--g:14px">
+    <p class="over muted">How it arrives</p>
+    <h2 class="titleL">The shipping carton</h2>
+    <img id="carton" src="img/fbeb2d9a94.jpg" alt="Shipping carton, gift box and accessories" style="width:100%;height:233px;object-fit:cover;border-radius:16px">
+    <p class="caption muted" id="cartonCap"></p>
+    <div class="stack" style="--g:10px">
+      <div class="row" style="--g:10px;align-items:flex-start"><span class="ic ic-package i20"></span><p class="body">Kraft carton concept with fitted inserts for tins, cakes and cups.</p></div>
+      <div class="row" style="--g:10px;align-items:flex-start"><span class="ic ic-gift i20"></span><p class="body">Gift box, carry bag and handwritten card concepts.</p></div>
+      <div class="row" style="--g:10px;align-items:flex-start"><span class="ic ic-truck i20"></span><p class="body">Paper tape and protective inserts are shown for review.</p></div>
+    </div>
+    <p class="label">Compare cartons</p>
+    <div class="row" style="--g:8px" id="thumbs"></div>
+  </section>
+  <a class="btn sys" href="collection.html">Shop gift-ready teas</a>
+  <p class="caption">Still &amp; Steep</p>
+</main>
+</div>
+<script>mount({"title":"Packaging collection","tab":"Shop"});const E = [['A', 'Waterline', 'A single ink waterline runs across every pack, echoing the leaf-and-horizon mark.', 'fbeb2d9a94'], ['B', 'Halftone', 'Quiet halftone collection.', 'a5668621dc'], ['C', 'Diagonal', 'Axial rules.', '2942941a63'], ['D', 'Type field', 'Tonal type.', '93cadf6792'], ['E', 'Folded band', 'Wrapped colour.', '990de72ef2']];
+let cur = 0;
+function setEd(i) {
+  cur = i; const [l, n, d, h] = E[i];
+  document.getElementById('eds').innerHTML = E.map((e, j) => `<button class="ed" aria-pressed="${j === i}" data-e="${j}">${e[1]}</button>`).join('');
+  document.getElementById('edN').textContent = `${l} · ${n}`; document.getElementById('edD').textContent = d;
+  document.getElementById('carton').src = img(h); document.getElementById('cartonCap').textContent = `${l} · ${n} edition · carton, gift box and accessories`;
+  document.getElementById('thumbs').innerHTML = E.map((e, j) => `<button class="th" aria-pressed="${j === i}" data-e="${j}" aria-label="Edition ${e[0]}"><img src="${img(e[3])}" alt=""><span class="caption ${j === i ? '' : 'muted'}">${e[0]}</span></button>`).join('');
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => setEd(+b.dataset.e));
+}
+setEd(0);</script>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f4a3a">
+<title>Brewing guide · Still & Steep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><style>.panel{background:var(--paper);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.accent{display:flex;gap:8px}.accent i{width:72px;height:4px;border-radius:99px}</style>
+<script src="data.js"></script><script src="app.js"></script></head>
+<body><div class="app">
+<!-- Figma: WEB-M / brew · Brewing guide (80:2991) -->
+<main class="content" style="--g:20px">
+  <h2 class="headline">Make this cup your own.</h2>
+  <div class="accent" aria-hidden="true"><i style="background:var(--ink)"></i><i style="background:var(--clay)"></i><i style="background:var(--celadon)"></i><i style="background:var(--line)"></i></div>
+  <div style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px"><img class="photo" src="img/7df40deb84.jpg" alt="A tea brewing ritual at home" style="height:145px"></div>
+  <div class="panel"><p class="label">01 Know your tea</p><p class="body variant">Check the tea type, size and suitable vessel.</p></div>
+  <div class="panel"><p class="label">02 Start with the product guide</p><p class="body variant">Use the tea-specific leaf, water and time guidance.</p></div>
+  <div class="panel"><p class="label">03 Find your preference</p><p class="body variant">Notice strength and texture. Adjust next time.</p></div>
+  <button class="btn" onclick="toast('Guide saved')">Save this guide</button>
+  <a class="btn-t row" href="collection.html" style="min-height:48px">Back to tea →</a>
+  <div class="row" style="--g:16px;padding:8px 0;min-height:72px"><img src="ic/mono-ink.png" alt="" style="width:34px;height:40px;margin-top:16px"><p class="caption muted">Still &amp; Steep</p></div>
+</main>
+</div>
+<script>mount({"title":"Brewing guide","tab":"Brew"});</script>
+</body></html>
