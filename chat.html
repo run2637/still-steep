@@ -21,7 +21,7 @@
 <main class="content" style="--g:16px;padding-bottom:150px" id="log">
   <div class="row" style="justify-content:center"><span class="row caption muted" style="--g:6px;background:var(--ivory);border-radius:99px;padding:6px 12px"><span class="ic ic-info i14"></span>Sample conversation · Tea guide</span></div>
 </main>
-<div class="dock"><div class="in"><form class="row" style="--g:8px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--white)" id="f"><input id="msg" class="grow bodyL" style="border:0;outline:0;background:none;color:var(--ink)" placeholder="Ask about taste, brewing or gifts…" aria-label="Message"><button style="width:40px;height:40px;border-radius:99px;background:var(--ink);color:var(--ivory);display:grid;place-items:center" aria-label="Send"><span class="ic ic-send i20"></span></button></form><p class="caption muted center">Check the product details before buying.</p></div></div>
+<div class="dock"><div class="in"><form class="row" style="--g:8px;padding:6px 6px 6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--white)" id="f"><input id="msg" required class="grow bodyL" style="border:0;outline:0;background:none;color:var(--ink)" placeholder="Ask about taste, brewing or gifts…" aria-label="Message"><button style="width:40px;height:40px;border-radius:99px;background:var(--ink);color:var(--ivory);display:grid;place-items:center" aria-label="Send"><span class="ic ic-send i20"></span></button></form><p class="caption muted center">Check the product details before buying.</p></div></div>
 </div>
 <script>mount({"title":"Tea Sommelier","search":false});const log = document.getElementById('log');
 const aiB = t => `<div class="ai">${avatar()}<div class="bub body">${t}</div></div>`;

@@ -8,7 +8,6 @@
 .rec{display:flex;flex-direction:column;gap:4px}
 .val{font:500 15px/22px var(--dm)}
 .arrive img{height:180px;width:100%;object-fit:cover;border-radius:12px}
-.gal img{width:100%;height:220px;object-fit:contain;border-radius:12px}
 .ask{display:flex;align-items:center;gap:12px;padding:14px 10px 14px 14px;border-radius:16px;background:var(--white);border:1px solid var(--line)}
 .units{display:grid;grid-template-columns:repeat(4,22px);gap:8px}
 .units i{width:22px;height:22px;border-radius:11px;background:var(--celadon);border:1px solid var(--ink)}</style>
@@ -23,21 +22,22 @@
 <script>mount({"title":"Product details"});const p = P(new URLSearchParams(location.search).get('id')) || P('P02');
 document.title = p.name + ' · Still & Steep'; document.querySelector('.app').classList.add('has-action');
 const rec = ([k, v, ks]) => `<div class="rec"><p class="${ks === 'Body' ? 'body' : 'caption'} muted">${esc(k)}</p><p class="val">${esc(v)}</p></div><div class="divider"></div>`;
-const gal = p.gallery.map(g => Array.isArray(g) ? g : [g, '']);
-let galHTML = '';
-for (let i = 0; i < gal.length; i += 2) galHTML += `<div class="grid2">${gal.slice(i, i + 2).map(([h, c]) => `<figure class="stack gal" style="--g:8px;margin:0"><img src="${img(h)}" alt="${esc(c || p.name)}" loading="lazy">${c ? `<figcaption class="caption muted">${esc(c)}</figcaption>` : ''}</figure>`).join('')}</div>`;
-const askHTML = `<a class="ask" href="chat.html">${avatar()}<div class="grow stack" style="--g:2px"><p class="label">Ask about this ${p.piece ? 'piece' : 'tea'}</p><p class="caption muted">${p.piece ? 'Care, sizes and which teas suit it — answers in seconds' : 'Brewing, food pairings or gift ideas — answers in seconds'}</p></div>${ic('chevron', 'i20')}</a>`;
+const productPhotos = [[p.hero, p.pack ? 'Packaging concepts · three directions' : p.name],
+  ...p.gallery.map(photo => Array.isArray(photo) ? photo : [photo, p.name + ' · detail'])]
+  .filter(([hash], index, list) => list.findIndex(([key]) => key === hash) === index);
+const askHTML = `<a class="ask" href="chat.html">${avatar()}<div class="grow stack" style="--g:2px"><p class="label">Ask about this ${p.piece ? 'piece' : 'tea'}</p><p class="caption muted">${p.piece ? 'Care, sizing and tea pairings' : 'Brewing, pairings and gift ideas'}</p></div>${ic('chevron', 'i20')}</a>`;
 const gap = p.footerFirst ? 16 : 20;
 document.getElementById('pd').innerHTML = `
 <section class="stack" style="--g:${gap}px">
   <p class="over muted">${esc(p.over)}</p><h2 class="headline">${esc(p.name)}</h2>
-  ${p.pack ? `<div class="stack" style="--g:8px"><img src="${img(p.hero)}" alt="Packaging concepts" style="width:100%;height:auto;object-fit:contain"><p class="body">Packaging concepts · three directions</p></div>` : `<img class="hero-ph" src="${img(p.hero)}" alt="${esc(p.name)}">`}
-  <p class="body muted">${esc(p.maker)}</p><p class="bodyL">${esc(p.desc)}</p><p class="bodyL">${esc(p.size)}</p><p class="priceL">${esc(p.priceLabel)}</p>
+  ${photoGallery(p.name + ' gallery', productPhotos, true)}
+  ${p.galleryNote ? `<p class="caption muted">${esc(p.galleryNote)}</p>` : ''}
+  <p class="body muted">${esc(p.maker)}</p><p class="bodyL">${esc(p.desc)}</p><p class="bodyL">${esc(p.size)}</p>${priceButton(p)}
   ${p.ship.map(s => `<p class="body muted">${esc(s)}</p>`).join('')}
 </section>
 <section class="stack" style="--g:${gap}px">
   <div class="divider"></div><h2 class="titleL">Sizes &amp; options</h2>
-  ${p.skus.map(([l, c, pr]) => `<div class="sku"><p class="bodyL">${esc(l)}</p><p class="over">${esc(c)}</p><p class="${p.skuPriceBody ? 'body' : 'caption'}">${money(pr)}</p></div>`).join('')}
+  ${p.skus.map(([l, c, pr]) => `<div class="sku"><p class="bodyL">${esc(l)}</p><p class="over">${esc(c)}</p><p class="price-block">${money(pr)}</p></div>`).join('')}
   ${p.skuNote === '' ? '' : `<p class="body muted">${NOTE_USD}</p>`}
 </section>
 ${p.pearls ? `<section class="stack" style="--g:12px"><p class="pname">The measure of a box</p><div class="row" style="--g:16px;align-items:center"><div class="stack" style="--g:4px"><p class="display" style="font-size:44px;line-height:48px">12</p><p class="link">pearls / box</p></div><div class="units" aria-hidden="true">${'<i></i>'.repeat(12)}</div></div><p class="link">8g each  ·  96g in total</p></section>` : ''}
@@ -48,8 +48,7 @@ ${p.pearls ? `<section class="stack" style="--g:12px"><p class="pname">The measu
 </section>
 ${p.origin ? originEntry() : ''}
 <a class="card arrive stack" href="packaging.html" style="--g:12px;padding:16px"><img src="${img(CARTON)}" alt="Kraft shipping carton with moulded insert"><p class="title">How it arrives</p><p class="body muted">Packed in a kraft shipping carton with a moulded insert. Choose gift packaging when you add it to your bag — gift box, carry bag and handwritten card.</p><p class="link">See packaging editions →</p></a>
-<section class="stack" style="--g:${gap}px"><h2 class="titleL">A closer look</h2>${p.galleryNote ? `<p class="body">${esc(p.galleryNote)}</p>` : ''}${galHTML}</section>
-${p.footerFirst ? brandFoot() + askHTML : askHTML + `<a class="body muted" href="chat.html">Need help choosing? Message our tea team — we reply within one business day.</a>` + brandFoot()}`;
+${askHTML + brandFoot()}`;
 const act = document.getElementById('act'); act.textContent = p.action;
 /* sheet */
 const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
@@ -60,20 +59,25 @@ function renderSheet() {
   sheet.innerHTML = `<div class="handle"><i></i></div>
   <div class="row" style="justify-content:space-between"><h2 class="titleL" id="shT">${p.kind === 'tea' ? 'Size' : 'Option'} &amp; packaging</h2><button class="ab" style="color:var(--ink);width:44px;height:44px" id="shX" aria-label="Close">${ic('close')}</button></div>
   <div class="row"><img src="${img(p.hero)}" alt="" style="width:56px;height:56px;border-radius:10px;object-fit:cover"><div class="grow stack" style="--g:2px"><p class="pname">${esc(p.name)}</p><p class="caption muted">${p.id === 'P02' ? 'Raw Pu’er · 2026 spring harvest' : esc(p.size)}</p></div></div>
-  <div class="stack" role="radiogroup" aria-label="Size" style="--g:16px">${p.skus.map(([l, c, pr], i) => `<button class="opt" role="radio" aria-checked="${i === st.sku}" data-sku="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${esc(l)}</span><span class="caption muted">${esc(metas[i])}</span></span><span class="price">${money(pr)}</span></button>`).join('')}</div>
+  <div class="stack" role="radiogroup" aria-label="Size" style="--g:16px">${p.skus.map(([l, c, pr], i) => `<button class="opt" role="radio" aria-checked="${i === st.sku}" data-sku="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${esc(l)}</span><span class="caption muted">${esc(metas[i])}</span></span><span class="price-block">${money(pr)}</span></button>`).join('')}</div>
   <p class="label">Packaging</p>
-  <div class="stack" role="radiogroup" aria-label="Packaging" style="--g:16px">${[['Standard packaging', 'Kraft carton with protective insert', 'Included'], ['Gift box', 'Rigid gift box, carry bag and handwritten card', '+$8.00']].map(([t, m, v], i) => `<button class="opt" role="radio" aria-checked="${i === st.gift}" data-gift="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${t}</span><span class="caption muted">${m}</span></span><span class="price">${v}</span></button>`).join('')}</div>
-  <div class="row" style="justify-content:space-between"><p class="label">Quantity</p><span class="stepper"><button data-q="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><b>${st.qty}</b><button data-q="1" aria-label="Increase">${ic('plus', 'i20')}</button></span></div>
+  <div class="stack" role="radiogroup" aria-label="Packaging" style="--g:16px">${[['Standard packaging', 'Kraft carton with protective insert', 'Included'], ['Gift box', 'Rigid gift box, carry bag and handwritten card', '+$8.00']].map(([t, m, v], i) => `<button class="opt" role="radio" aria-checked="${i === st.gift}" data-gift="${i}"><span class="radio"></span><span class="grow stack" style="--g:2px"><span class="label">${t}</span><span class="caption muted">${m}</span></span><span class="price-block">${v}</span></button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><p class="label">Quantity</p><span class="stepper"><button data-q="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><button class="qtyEdit" aria-label="Edit quantity">${st.qty}</button><button data-q="1" aria-label="Increase">${ic('plus', 'i20')}</button></span></div>
   <div class="row" style="--g:8px">${ic('truck', 'i20')}<p class="caption muted">Ships from Yunnan within 3 days · Free over $80</p></div>
   <button class="btn sys" id="shAdd">Add to bag · ${money(unit * st.qty)}</button>`;
   sheet.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => { st.sku = +b.dataset.sku; renderSheet(); });
   sheet.querySelectorAll('[data-gift]').forEach(b => b.onclick = () => { st.gift = +b.dataset.gift; renderSheet(); });
-  sheet.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.qty = Math.max(1, st.qty + +b.dataset.q); renderSheet(); });
+  sheet.querySelector('.qtyEdit').onclick=()=>{
+    const bag=readBag(),line=bag.find(l=>l.id===p.id&&l.sku===st.sku&&l.gift===st.gift),limit=20-(line?.qty||0);
+    if(limit<1)return toast('Already 20 in your bag');
+    editQuantity(p.name+' · '+p.skus[st.sku][0],unit,st.qty,bag.reduce((s,l)=>s+linePrice(l)*l.qty,0),limit,q=>{st.qty=q;renderSheet()})
+  };
+  sheet.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.qty = Math.min(20,Math.max(1, st.qty + +b.dataset.q)); renderSheet(); });
   document.getElementById('shX').onclick = closeSheet;
-  document.getElementById('shAdd').onclick = () => { addToBag(p.id, st.sku, st.gift, st.qty); closeSheet(); };
+  document.getElementById('shAdd').onclick = () => { if(addToBag(p.id, st.sku, st.gift, st.qty)!==false)closeSheet(); };
 }
 function openSheet() { renderSheet(); sheet.classList.add('on'); scrim.classList.add('on'); document.getElementById('shX').focus(); }
 function closeSheet() { sheet.classList.remove('on'); scrim.classList.remove('on'); act.focus(); }
-scrim.onclick = closeSheet; document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+scrim.onclick = closeSheet; document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && sheet.classList.contains('on')) closeSheet(); });
 act.onclick = () => p.sheet ? openSheet() : addToBag(p.id, 0, 0, 1);</script>
 </body></html>

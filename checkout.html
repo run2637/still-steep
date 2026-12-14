@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f4a3a">
+  <title>Checkout · Still &amp; Steep</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <style>
+    .checkout-card{padding:16px}
+    .checkout-card label{display:flex;gap:12px;align-items:center;min-height:48px}
+    .checkout-card input{accent-color:var(--ink)}
+    .checkout-card .price-block{white-space:nowrap}
+    #checkout [disabled]{opacity:.6;cursor:default}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="content" id="checkout">
+      <h2 class="headline">Review before payment</h2>
+      <p class="body muted">Checkout preview · United States · USD</p>
+      <section class="card stack checkout-card" aria-label="Order items" id="order-items"></section>
+      <fieldset class="card stack checkout-card" id="delivery">
+        <legend class="label">Delivery</legend>
+        <label><input type="radio" name="delivery" value="standard" checked><span class="grow">Standard tracked</span><strong class="price-block" id="standard-price"></strong></label>
+        <label><input type="radio" name="delivery" value="express"><span class="grow">DHL Express</span><strong class="price-block">$28.00</strong></label>
+      </fieldset>
+      <section class="card stack checkout-card" aria-label="Total in US dollars">
+        <div class="price-option"><span>Subtotal</span><span class="price-block" id="subtotal"></span></div>
+        <div class="price-option"><span>Delivery</span><span class="price-block" id="shipping"></span></div>
+        <div class="price-option"><span>Estimated taxes · preview</span><span class="price-block" id="taxes"></span></div>
+        <div class="price-option"><strong>Estimated total</strong><strong class="price-block" id="total" aria-live="polite"></strong></div>
+      </section>
+      <div class="stack" style="--g:8px">
+        <button class="btn" type="button" disabled aria-describedby="pay-note">Pay</button>
+        <p id="pay-note" class="caption muted">Payment is unavailable in this preview.</p>
+        <a class="btn out" href="bag.html">Back to bag</a>
+      </div>
+    </main>
+  </div>
+  <script>
+    mount({ title: 'Checkout', search: false, bag: false });
+    const bag = readBag().filter(item => P(item.id) && Number.isInteger(item.qty) && item.qty > 0 && item.qty <= 20);
+    if (!bag.length) {
+      $('#checkout').innerHTML = '<h2 class="headline">Your bag is empty</h2><a class="btn" href="collection.html">Explore the tea collection</a>';
+    } else {
+      const subtotal = bag.reduce((sum, line) => sum + Math.round(linePrice(line) * 100) * line.qty, 0);
+      const standard = subtotal >= FREE_SHIP * 100 ? 0 : 1200;
+      const taxes = Math.round(subtotal * 0.12);
+      const asMoney = cents => money(cents / 100);
+      $('#order-items').innerHTML = bag.map(line => {
+        const product = P(line.id);
+        const option = product.skus[line.sku] || product.skus[0];
+        return `<div class="price-option"><div class="stack" style="--g:4px"><a class="label" href="product.html?id=${product.id}">${esc(product.name)}</a><span class="caption muted">${esc(option[0])} × ${line.qty}${line.gift ? ' · Gift box' : ''}</span></div><strong class="price-block">${money(linePrice(line) * line.qty)}</strong></div>`;
+      }).join('');
+      $('#standard-price').textContent = standard ? asMoney(standard) : 'Free';
+      $('#subtotal').textContent = asMoney(subtotal);
+      $('#taxes').textContent = asMoney(taxes);
+      function updateTotal() {
+        const shipping = $('input[name="delivery"]:checked').value === 'express' ? 2800 : standard;
+        $('#shipping').textContent = asMoney(shipping);
+        $('#total').textContent = asMoney(subtotal + shipping + taxes);
+      }
+      $('#delivery').addEventListener('change', updateTotal);
+      updateTotal();
+    }
+  </script>
+</body>
+</html>

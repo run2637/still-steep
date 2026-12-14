@@ -13,26 +13,27 @@ function writeBag(b) { try { localStorage.setItem('ss-bag2', JSON.stringify(b));
 function bagCount() { return readBag().reduce((a, l) => a + l.qty, 0); }
 function addToBag(id, sku = 0, gift = 0, qty = 1) {
   const b = readBag(); const l = b.find(x => x.id === id && x.sku === sku && x.gift === gift);
+  if (qty+(l?.qty||0)>20) { toast('Maximum 20 per option. Edit your bag.'); return false; }
   if (l) l.qty += qty; else b.push({ id, sku, gift, qty });
   writeBag(b); toast(`Added to bag · ${P(id).name}`);
 }
 function linePrice(l) { const p = P(l.id); return (p.skus[l.sku] || p.skus[0])[2] + (l.gift ? 8 : 0); }
 function updateBadge() { const n = bagCount(); document.querySelectorAll('[data-badge]').forEach(e => { e.textContent = n; e.hidden = !n; }); }
 function toast(t) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
-function goBack(e) { if (e) e.preventDefault(); if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = 'index.html'; }
+function goBack(e) { if (e) e.preventDefault(); if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = 'shop.html'; }
 
 /* Masthead (home) and App bar (sub-pages) */
 function masthead() {
-  return `<header class="top"><div class="masthead"><a href="index.html" aria-label="Still &amp; Steep home"><img class="logo" src="ic/logo-reverse.png" alt="Still &amp; Steep · 静沏 · Yunnan tea" width="240" height="41"></a>
+  return `<header class="top"><div class="masthead"><a href="shop.html" aria-label="Still &amp; Steep home"><img class="logo" src="ic/logo-reverse.png" alt="Still &amp; Steep · 静沏 · Yunnan tea" width="240" height="41"></a>
   <div class="acts"><a class="circ" href="search.html" aria-label="Find tea">${ic('search')}</a><a class="circ" href="bag.html" aria-label="Shopping bag">${ic('bag')}<span class="badge" data-badge hidden></span></a></div></div></header>`;
 }
 function appbar(title, o = {}) {
   const back = o.back !== false, search = o.search !== false, bag = o.bag !== false;
-  return `<header class="top"><div class="appbar${back ? '' : ' solo'}">${back ? `<a class="ab" href="index.html" onclick="goBack(event)" aria-label="Back">${ic('back')}</a>` : ''}
+  return `<header class="top"><div class="appbar${back ? '' : ' solo'}">${back ? `<a class="ab" href="shop.html" onclick="goBack(event)" aria-label="Back">${ic('back')}</a>` : ''}
   <h1 class="t label">${esc(title)}</h1>${search ? `<a class="ab" href="search.html" aria-label="Search">${ic('search')}</a>` : ''}${bag ? `<a class="ab" href="bag.html" aria-label="Bag">${ic('bag')}<span class="badge" data-badge hidden></span></a>` : ''}</div></header>`;
 }
 function tabbar(sel) {
-  const T = [['Discover', 'home', 'index.html'], ['Shop', 'leaf', 'collection.html'], ['Brew', 'book', 'brew.html'], ['Account', 'user', 'account.html']];
+  const T = [['Discover', 'home', 'shop.html'], ['Shop', 'leaf', 'collection.html'], ['Brew', 'book', 'brew.html'], ['Account', 'user', 'account.html']];
   return `<div class="tabbar"><nav aria-label="Main">${T.map(([t, i, h]) => `<a href="${h}"${t === sel ? ' aria-current="page"' : ''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav></div>`;
 }
 function cats(sel) {
@@ -42,8 +43,12 @@ function cats(sel) {
 function card(id, o = {}) {
   const p = P(id);
   const media = p.pack ? `<div class="pack"><img src="${img(p.hero)}" alt=""><p class="caption center">Packaging concepts</p></div>` : `<img class="ph" src="${img(o.photo || p.hero)}" alt="${esc(p.name)}" loading="lazy">`;
-  return `<a class="pcard${o.fixed ? ' fixed' : ''}${o.wide ? ' wide' : ''}" href="product.html?id=${id}">${media}
-  <p class="ov ${p.pack ? 'body' : 'over'}">${esc(p.over)}</p><p class="nm pname">${esc(p.name)}</p><p class="sz body muted">${esc(CARD[id])}</p><p class="pr body">${esc(p.priceLabel)}</p><span class="vd">View details</span></a>`;
+  const url = `product.html?id=${id}`;
+  return `<article class="pcard${o.fixed ? ' fixed' : ''}${o.wide ? ' wide' : ''}">
+    <a class="pcard-main" href="${url}">${media}<p class="ov ${p.pack ? 'body' : 'over'}">${esc(p.over)}</p><p class="nm pname">${esc(p.name)}</p><p class="sz body muted">${esc(CARD[id])}</p></a>
+    ${priceButton(p)}
+    <a class="vd" href="${url}" aria-label="View details · ${esc(p.name)}">View details</a>
+  </article>`;
 }
 function grid(ids, o) { let h = ''; for (let i = 0; i < ids.length; i += 2) h += `<div class="grid2">${card(ids[i], o)}${ids[i + 1] ? card(ids[i + 1], o) : ''}</div>`; return h; }
 function packEntry(head, body, href = 'packaging.html', pic = 'b2f0275ae3') {
@@ -76,3 +81,154 @@ function radar(v, big) {
   return s + '</svg>';
 }
 const FIGMA_PROFILE = [0.82, 0.7, 0.5, 0.33, 0.2, 0.3];
+
+// Quantity draft is isolated until the shopper confirms it.
+function editQuantity(title, unit, current, other, limit, save, bagMode=false) {
+  const d=document.createElement('dialog');
+  d.className='quantity-panel';
+  d.setAttribute('aria-labelledby','qtyTitle');
+  d.innerHTML=`<form class="stack"><div class="row"><h2 class="titleL grow" id="qtyTitle">Enter quantity</h2><button type="button" aria-label="Close quantity" class="qtyClose">${ic('close')}</button></div>
+    <label for="qtyInput" class="body">${esc(title)} · ${money(unit)} each</label>
+    <input id="qtyInput" type="text" inputmode="numeric" autocomplete="off" aria-describedby="qtyHint" value="${current}">
+    <p class="caption" id="qtyHint">Enter 1 to ${limit}</p>
+    <output class="stack" aria-live="polite"></output><button class="btn" type="submit"></button></form>`;
+  document.body.append(d);
+  const input=d.querySelector('input'), btn=d.querySelector('[type=submit]'), out=d.querySelector('output');
+  function update(){
+    const q=Number(input.value), valid=/^[1-9][0-9]?$/.test(input.value)&&q<=limit;
+    btn.disabled=!valid;input.setAttribute('aria-invalid',String(!valid));
+    btn.textContent=bagMode?'Update bag':'Confirm';
+    if(!valid){out.textContent='Enter a whole number from 1 to '+limit+'.';return}
+    const amount=unit*q, total=other+amount;
+    out.innerHTML=`<b>${q} × ${money(unit)} = ${money(amount)}</b><span class="body">Bag subtotal · ${money(total)}<br>${total>=FREE_SHIP?'Free standard shipping':money(FREE_SHIP-total)+' away from free shipping'}</span>`;
+    btn.textContent+=' · '+money(amount)
+  }
+  input.oninput=update; d.querySelector('.qtyClose').onclick=()=>d.close();
+  d.onclose=()=>d.remove();
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();update();if(!btn.disabled){d.close();save(Number(input.value))}};
+  update();d.showModal();input.focus();input.select();
+}
+
+function savedIds(){
+  try {return JSON.parse(localStorage.getItem('ss-saved')||'[]').filter(id=>P(id))}catch{return []}
+}
+function showPanel(title,content){
+  const panel=document.createElement('dialog');
+  panel.className='quantity-panel';panel.setAttribute('aria-label',title);
+  panel.innerHTML=`<div class="stack"><div class="row"><h2 class="titleL grow">${esc(title)}</h2><button class="qtyClose" aria-label="Close">${ic('close')}</button></div>${content}</div>`;
+  panel.querySelector('button').onclick=()=>panel.close();
+  panel.onclose=()=>panel.remove();document.body.append(panel);panel.showModal();return panel;
+}
+
+function priceButton(product) {
+  const count = product.skus.length;
+  return `<button type="button" class="price-block price-button" data-product-prices="${product.id}"
+    aria-label="${esc(product.name + ': ' + product.priceLabel + ', view size & price options')}">
+    <span>${esc(product.priceLabel)}</span><small>${count} ${count === 1 ? 'option' : 'options'}</small>
+  </button>`;
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-product-prices]');
+  if (!button) return;
+  const product = P(button.dataset.productPrices);
+  if (!product) return;
+  const rows = product.skus.map(([size, , price]) => `
+    <div class="price-option"><span>${esc(size)}</span><strong class="price-block">${money(price)}</strong></div>`).join('');
+  const panel = showPanel('Sizes & prices', `<p class="body muted">${esc(product.name)} · USD</p><div class="stack" style="--g:8px">${rows}</div>`);
+  panel.addEventListener('close', () => button.focus());
+});
+
+function photoGallery(label, photos, product = false, format = "mixed") {
+  const slides = photos.map(([hash, caption, url], index) => {
+    const image = `<img src="${img(hash)}" alt="${esc(caption)}" loading="${index ? 'lazy' : 'eager'}" decoding="async">`;
+    const destination = url || (product ? img(hash) : '');
+    return `<figure class="photo-slide">
+      ${destination ? `<a class="gallery-link" href="${esc(destination)}" ${index ? 'tabindex="-1"' : ''}>${image}</a>` : image}
+      <figcaption class="caption muted">${esc(caption)}</figcaption>
+    </figure>`;
+  }).join('');
+  const controls = photos.length > 1 ? `
+    <div class="gallery-controls">
+      <button type="button" data-gallery-step="-1" aria-label="Previous photo">‹</button>
+      <span class="caption"><span data-gallery-index>1</span> / ${photos.length}</span>
+      <button type="button" data-gallery-step="1" aria-label="Next photo">›</button>
+    </div>` : '';
+  return `<section class="photo-gallery${product ? ' product-gallery' : ''}" aria-label="${esc(label)}" data-format="${format}">
+    <div class="photo-track" role="group" aria-label="Photos" tabindex="0">${slides}</div>
+    ${controls}
+  </section>`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.photo-gallery').forEach(gallery => {
+    const track = gallery.querySelector('.photo-track');
+    const slides = Array.from(track.children);
+    if (slides.length < 2) return;
+    const index = gallery.querySelector('[data-gallery-index]');
+    const [previous, next] = gallery.querySelectorAll('[data-gallery-step]');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let interacting = false;
+    let timer;
+    const current = () => Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / (track.clientWidth || 1))));
+    function update() {
+      const active = current();
+      index.textContent = active + 1;
+      slides.forEach((slide, position) => {
+        const link = slide.querySelector('.gallery-link');
+        if (link) link.tabIndex = position === active ? 0 : -1;
+      });
+    }
+    function move(step) {
+      const currentIndex = current();
+      const target = (currentIndex + step + slides.length) % slides.length;
+      const wraps = Math.abs(target - currentIndex) > 1;
+      track.scrollTo({
+        left: target * track.clientWidth,
+        behavior: reduceMotion.matches || wraps ? 'instant' : 'smooth'
+      });
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (reduceMotion.matches || !visible || interacting || document.hidden || gallery.querySelector(':focus-visible')) return;
+      timer = setTimeout(() => {
+        move(1);
+        schedule();
+      }, 3000);
+    }
+    function manualMove(step) {
+      move(step);
+      schedule();
+    }
+    previous.addEventListener('click', () => manualMove(-1));
+    next.addEventListener('click', () => manualMove(1));
+    track.addEventListener('scroll', update, { passive: true });
+    track.addEventListener('pointerdown', () => {
+      interacting = true;
+      schedule();
+    });
+    function endInteraction() {
+      if (!interacting) return;
+      interacting = false;
+      schedule();
+    }
+    document.addEventListener('pointerup', endInteraction);
+    document.addEventListener('pointercancel', endInteraction);
+    track.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      manualMove(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    gallery.addEventListener('focusin', schedule);
+    gallery.addEventListener('focusout', () => setTimeout(schedule, 0));
+    document.addEventListener('visibilitychange', schedule);
+    reduceMotion.addEventListener('change', schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }, { threshold: 0.45 }).observe(track);
+    update();
+    schedule();
+  });
+});

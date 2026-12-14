@@ -5,7 +5,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><style>.tile{flex:1;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .lr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
-.lr:last-child{border-bottom:0}</style>
+.lr:last-child{border-bottom:0}#parcel{border:1px solid var(--line);border-radius:16px;background:var(--white);overflow:hidden}
+#parcel summary,#parcel>div{padding:16px;--g:6px}
+#parcel summary{background:var(--celadon);cursor:pointer}
+#parcel summary::-webkit-details-marker{display:none}
+#parcel .link:after{content:"Track order ↓"}#parcel[open] .link:after{content:"Hide tracking ↑"}
+.route{margin:8px 0 0;list-style:none;padding:0}
+.route li{position:relative;padding:0 0 16px 32px;font:600 14px/20px var(--dm)}
+.route li:not(:last-child):before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--ink)}
+.route li:after{position:absolute;left:0;top:0;width:20px;height:20px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:white;text-align:center;content:"✓"}
+.route small{display:block;font:400 12px/18px var(--dm);color:var(--muted)}
+.route li[aria-current]:after{background:white;border:5px solid var(--amber);content:""}
+.route li[aria-current]~li{color:var(--muted);font-weight:400}
+.route li[aria-current]~li:after{content:"";background:white;border:2px solid var(--line)}
+.route li[aria-current]:before,.route li[aria-current]~li:before{background:var(--line)}
+.route li:last-child{padding-bottom:0}
+</style>
 <script src="data.js"></script><script src="app.js"></script></head>
 <body><div class="app">
 <!-- Figma: WEB-M / account · Account (685:3948) — sample customer -->
@@ -16,12 +31,29 @@
   </div>
 </main>
 </div>
-<script>mount({"title":"Account","back":false,"tab":"Account"});document.querySelector('.content > .row:nth-child(2)').innerHTML = [['package', 'Orders', '1 on its way', 'Order SS-10428 is on its way'], ['heart', 'Saved', '4 items', 'Saved items: 4'], ['ret', 'Returns', '1 open', 'One return is open']].map(([i, t, s, m]) => `<button class="tile" onclick="toast('${m}')">${ic(i)}<span class="label">${t}</span><span class="caption muted">${s}</span></button>`).join('');
+<script>mount({"title":"Account","back":false,"tab":"Account"});document.querySelector('.content > .row:nth-child(2)').innerHTML = [['package', 'Orders', '1 on its way', 'Order SS-10428 is on its way'], ['heart', 'Saved', savedIds().length+' saved', 'Saved items: 4'], ['ret', 'Returns', '1 open', 'One return is open']].map(([i, t, s, m]) => `<button class="tile" onclick="toast('${m}')">${ic(i)}<span class="label">${t}</span><span class="caption muted">${s}</span></button>`).join('');
 document.querySelector('.content').insertAdjacentHTML('beforeend', `
-<a class="stack" href="#" onclick="toast('Tracking: shipped from Yunnan');return false" style="--g:6px;background:var(--celadon);border-radius:16px;padding:16px"><p class="label">Order SS-10428 · Shipped</p><p class="body">Arrives Thu, Dec 18 – Tue, Dec 23</p><p class="link">Track order →</p></a>
-<a class="stack" href="qr.html" style="--g:4px;background:var(--ground);border:1px solid var(--ink);border-radius:12px;padding:8px 16px;min-height:116px;justify-content:center"><p class="pname">Business sign-in</p><p class="body muted">Open the authorised work account sign-in.</p><p class="caption">Merchant and platform access →</p></a>
+<details id="parcel"><summary class="stack"><span class="label">Order SS-10428 · Shipped</span><span class="body">Arrives Dec 18–23</span><span class="link"></span></summary>
+<div class="stack"><p class="label">Tracked international parcel</p><p class="caption muted">Sample tracking · LX482177365CN</p>
+<ol class="route">
+<li>Order placed<small>Dec 9 · 3:12 PM</small></li>
+<li>Packed in Yunnan<small>Dec 11 · Lincang</small></li>
+<li>Shipped<small>Dec 12 · Kunming hub</small></li>
+<li aria-current="step">In transit to United States<small>Updated Dec 14</small></li>
+<li>Out for delivery</li><li>Delivered<small>Est. Dec 18–23</small></li>
+</ol></div></details>
+<a class="stack" href="roles.html" style="--g:4px;background:var(--ground);border:1px solid var(--ink);border-radius:12px;padding:8px 16px;min-height:116px;justify-content:center"><p class="pname">Choose a workspace</p><p class="body muted">Open the customer, merchant or platform view.</p><p class="caption">Merchant and platform access →</p></a>
 <a class="mode" href="compass-result.html" style="padding:16px 10px 16px 16px;gap:12px"><span class="ib">${ic('compass')}</span><span class="grow stack" style="--g:1px"><span class="over">YOUR TEA TYPE</span><span class="label">The Misty-Peak Wanderer</span><span class="caption">Floral · Sweet finish · Low bitterness</span></span>${ic('chevron', 'i20')}</a>
-<div class="card" style="padding:4px 16px">${[['mappin', 'Addresses', '1 saved'], ['card', 'Payment methods', 'Card ending 4242'], ['globe', 'Region & currency', 'US · USD'], ['bell', 'Notifications', 'Shipping only'], ['shield', 'Privacy & cookies', ''], ['mail', 'Help & contact', '', 'chat.html'], ['store', 'Merchant & team sign-in', '', 'qr.html', '商家版 · 运营后台']].map(([i, t, v, h, sub]) => `<a class="lr" href="${h || '#'}" ${h ? '' : `onclick="toast('${t} · sample account');return false"`}>${ic(i)}<span class="grow stack" style="--g:2px"><span class="bodyL">${esc(t)}</span>${sub ? `<span class="caption muted">${sub}</span>` : ''}</span>${v ? `<span class="body muted">${esc(v)}</span>` : ''}${ic('chevron', 'i20')}</a>`).join('')}</div>
-<button class="row link" style="--g:10px;min-height:44px" onclick="toast('Signed out (sample)')">${ic('logout', 'i20')}Sign out</button>
-<p class="caption muted">Still &amp; Steep · 静沏 · Version 1.0</p>`);</script>
-</body></html>
+<div class="card" style="padding:4px 16px">${[['mappin', 'Addresses', '1 saved'], ['card', 'Payment methods', 'Card ending 4242'], ['globe', 'Region & currency', 'US · USD'], ['bell', 'Notifications', 'Shipping only'], ['shield', 'Privacy & cookies', ''], ['mail', 'Help & contact', '', 'chat.html']].map(([i, t, v, h, sub]) => `<a class="lr" href="${h || '#'}" ${h ? '' : `onclick="toast('${t} · sample account');return false"`}>${ic(i)}<span class="grow stack" style="--g:2px"><span class="bodyL">${esc(t)}</span>${sub ? `<span class="caption muted">${sub}</span>` : ''}</span>${v ? `<span class="body muted">${esc(v)}</span>` : ''}${ic('chevron', 'i20')}</a>`).join('')}</div>
+<button class="row link" style="--g:10px;min-height:44px" onclick="location.replace('roles.html')">${ic('logout', 'i20')}Exit preview</button>
+<p class="caption muted">Still &amp; Steep · 静沏 · Version 1.0</p>`);document.querySelector('.tile').onclick=()=>{const d=document.querySelector('#parcel');d.open=true;d.scrollIntoView({block:'center'})};</script>
+<script>
+const tiles=document.querySelectorAll('.tile');
+tiles[1].onclick=()=>showPanel('Saved',savedIds().map(id=>`<a class="btn out" href="product.html?id=${id}">${esc(P(id).name)}</a>`).join('')+(localStorage.getItem('ss-guide')?'<a href="brew.html" class="btn">Brewing guide</a>':'')||'<p>Save products from your bag to see them here.</p>');
+if(location.hash==='#saved')tiles[1].click();
+tiles[2].onclick=()=>showPanel('Returns','<p>Sample request · Open</p><p>30-day returns on unopened tea and undamaged teaware.</p><a class="btn" href="chat.html">Get help</a>');
+const sections=[['Addresses','Sample shipping address · San Francisco, CA 94102, US'],['Payment methods','Preview card · •••• 4242. No payment will be taken.'],['Region & currency','United States · USD. This preview only supports USD.'],['Notifications','Preview preference on this device. No messages will be sent.'],['Privacy & cookies','Your bag, saved products and preferences are stored in this browser.']];
+const prefs=document.querySelectorAll('a.lr');
+sections.forEach(([title,body],i)=>{prefs[i].onclick=e=>{e.preventDefault();const panel=showPanel(title,'<p>'+body+'</p>'+(i===3?'<label class="row"><input type="checkbox"> Shipping updates</label>':''));if(i===4){const clear=document.createElement('button');clear.className='btn out';clear.textContent='Clear quiz result';clear.onclick=()=>{localStorage.removeItem('ss-compass');clear.textContent='Quiz result cleared';clear.disabled=true};panel.querySelector('.stack').append(clear)}if(i===3){const cb=panel.querySelector('input');cb.checked=localStorage.getItem('ss-alert')!=='off';cb.onchange=()=>{localStorage.setItem('ss-alert',cb.checked?'on':'off');syncAlert()}}}});
+function syncAlert(){prefs[3].querySelector('.muted').textContent=localStorage.getItem('ss-alert')==='off'?'Off':'Shipping only'}syncAlert();
+</script></body></html>

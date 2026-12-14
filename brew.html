@@ -15,10 +15,10 @@
   <div class="panel"><p class="label">01 Know your tea</p><p class="body variant">Check the tea type, size and suitable vessel.</p></div>
   <div class="panel"><p class="label">02 Start with the product guide</p><p class="body variant">Use the tea-specific leaf, water and time guidance.</p></div>
   <div class="panel"><p class="label">03 Find your preference</p><p class="body variant">Notice strength and texture. Adjust next time.</p></div>
-  <button class="btn" onclick="toast('Guide saved')">Save this guide</button>
+  <button class="btn" id="saveGuide">Save this guide</button>
   <a class="btn-t row" href="collection.html" style="min-height:48px">Back to tea →</a>
   <div class="row" style="--g:16px;padding:8px 0;min-height:72px"><img src="ic/mono-ink.png" alt="" style="width:34px;height:40px;margin-top:16px"><p class="caption muted">Still &amp; Steep</p></div>
 </main>
 </div>
 <script>mount({"title":"Brewing guide","tab":"Brew"});</script>
-</body></html>
+<script>const saveGuide=document.querySelector('#saveGuide');function syncGuide(){saveGuide.textContent=localStorage.getItem('ss-guide')?'Remove saved guide':'Save this guide'}saveGuide.onclick=()=>{if(localStorage.getItem('ss-guide'))localStorage.removeItem('ss-guide');else localStorage.setItem('ss-guide','1');syncGuide()};syncGuide()</script></body></html>

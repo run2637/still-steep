@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Still & Steep · 静沏",
+  "short_name": "Still & Steep",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#2f4a3a",
+  "background_color": "#f6f4ef",
+  "icons": [
+    { "src": "ic/mark-ink.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ic/app-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

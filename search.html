@@ -7,11 +7,12 @@
 .sfield input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 16px/24px var(--dm);color:var(--ink)}
 .sfield input::placeholder{color:var(--muted)}
 .fc{height:44px;padding:0 16px;border-radius:99px;background:var(--paper);font:500 14px/20px var(--dm);color:var(--ink);display:inline-flex;align-items:center}</style>
-<script src="data.js"></script><script src="app.js"></script></head>
+<script src="data.js"></script><script src="search-index.js"></script><script src="app.js"></script></head>
 <body><div class="app">
 <!-- Figma: WEB-M / search · Search (685:3749); no-results state 80:3203 -->
 <main class="content" style="--g:20px">
-  <form class="sfield" role="search" onsubmit="return go()"><span class="ic ic-search i20"></span><input id="q" type="search" placeholder="Search teas, teaware and origins" aria-label="Search teas, teaware and origins" autocomplete="off"></form>
+  <form class="sfield" role="search" onsubmit="return go()"><span class="ic ic-search i20"></span><input id="q" type="search" placeholder="Search in English or 中文" aria-label="Search tea, ceramics and coffee in English or Chinese" autocomplete="off" enterkeyhint="search"></form>
+  <p id="search-count" class="sr" role="status"></p>
   <div id="res" class="stack" style="--g:20px" hidden></div>
   <div id="idle" class="stack" style="--g:20px">
     <a class="mode" href="guide.html" style="padding:14px 10px 14px 14px;gap:12px"><script>document.write(avatar())</script><span class="grow stack" style="--g:2px"><span class="label">Can’t name it? Describe it</span><span class="caption">Tell Tea Sommelier the taste you want — it finds the tea</span></span><span class="ic ic-chevron i20"></span></a>
@@ -24,13 +25,36 @@
   </div>
 </main>
 </div>
-<script>mount({"title":"Search","search":false,"tab":"Shop"});const q = document.getElementById('q'), res = document.getElementById('res'), idle = document.getElementById('idle');
-function go() { run(); return false; }
-function run() {
-  const t = q.value.trim().toLowerCase(); idle.hidden = !!t; res.hidden = !t; if (!t) return;
-  const hits = PRODUCTS.filter(p => [p.name, p.over, p.desc, p.size, p.maker].join(' ').toLowerCase().includes(t)).map(p => p.id);
-  res.innerHTML = hits.length ? `<p class="label">${hits.length} result${hits.length > 1 ? 's' : ''} for “${esc(q.value.trim())}”</p><div class="stack" style="--g:24px">${grid(hits)}</div>`
-    : `<p class="titleL">No results for “${esc(q.value.trim())}”</p><p class="body muted">Try a tea type instead.</p><div class="chips"><a class="fc" href="collection.html?f=white">White tea</a><a class="fc" href="collection.html?f=raw">Raw Pu'er</a><a class="fc" href="collection.html?f=black">Black tea</a></div><a class="mode" href="guide.html" style="padding:14px">${avatar()}<span class="grow label">Describe it to Tea Sommelier instead</span>${ic('chevron','i20')}</a>`;
+<script>
+mount({ title: 'Search', search: false, tab: 'Shop' });
+const q = document.getElementById('q');
+const res = document.getElementById('res');
+const idle = document.getElementById('idle');
+const count = document.getElementById('search-count');
+function go() {
+  run();
+  return false;
 }
-q.addEventListener('input', run); q.focus();</script>
+function run() {
+  const query = q.value.trim();
+  idle.hidden = !!query;
+  res.hidden = !query;
+  if (!query) {
+    res.replaceChildren();
+    count.textContent = '';
+    return;
+  }
+  const { ids, categories } = searchCatalog(query);
+  const total = ids.length + categories.length;
+  const summary = `${total} result${total === 1 ? '' : 's'} for “${query}”`;
+  count.textContent = summary;
+  const links = categories.map(category => `<a class="listrow" href="${category.href}">${ic('search')}<span class="grow label">${esc(category.title)}</span>${ic('chevron','i20')}</a>`).join('');
+  res.innerHTML = total
+    ? `<p class="label">${esc(summary)}</p>${links ? `<div class="card" style="padding:0 16px">${links}</div>` : ''}${ids.length ? `<div class="stack" style="--g:24px">${grid(ids)}</div>` : ''}`
+    : `<p class="titleL">No results for “${esc(query)}”</p><p class="body muted">Try 白茶, black tea, ceramics or coffee.</p><div class="chips"><a class="fc" href="collection.html?f=white">White tea</a><a class="fc" href="collection.html?f=black">Black tea</a><a class="fc" href="teaware.html">Ceramics</a><a class="fc" href="coffee.html">Coffee</a></div>`;
+}
+q.addEventListener('input', event => { if (!event.isComposing) run(); });
+q.addEventListener('compositionend', run);
+q.focus();
+</script>
 </body></html>

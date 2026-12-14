@@ -11,8 +11,7 @@ dialog{border:0;border-radius:16px;padding:24px;max-width:340px;background:var(-
 <body><div class="app">
 <!-- Figma: WEB-M / bag · Shopping bag (80:2601) -->
 <main class="content" style="--g:20px" id="bagc"></main>
-<div class="action" id="act" hidden><div class="in"><div class="srow" style="align-items:center"><span class="body muted">Estimated total</span><span class="priceL" id="tot"></span></div><button class="btn sys" id="co">Checkout securely</button></div></div>
-<dialog id="dlg"><div class="stack"><h2 class="titleL">Design preview</h2><p class="body">This is the Still &amp; Steep prototype built from the Figma design. Checkout is not connected, so no payment is taken.</p><button class="btn" onclick="dlg.close()">Back to bag</button></div></dialog>
+<div class="action" id="act" hidden><div class="in"><div class="srow" style="align-items:center"><span class="body muted">Estimated total</span><span class="priceL price-block" id="tot"></span></div><a class="btn sys" id="co" href="checkout.html">Continue to checkout</a></div></div>
 </div>
 <script>mount({"title":"Bag","search":false,"bag":false});function render() {
   const b = readBag(), c = document.getElementById('bagc'), n = bagCount();
@@ -24,24 +23,34 @@ dialog{border:0;border-radius:16px;padding:24px;max-width:340px;background:var(-
   <div class="stack" style="--g:10px;background:var(--celadon);border-radius:16px;padding:16px"><p class="body">${away ? `You’re ${money(away)} away from free standard shipping.` : 'Your order ships free with standard shipping.'}</p><div class="prog"><i style="width:${Math.min(100, sub / FREE_SHIP * 100)}%"></i></div></div>
   <div class="card stack" style="padding:16px;--g:16px">${b.map((l, i) => { const p = P(l.id); const s = p.skus[l.sku] || p.skus[0]; return `
     <div class="line"><a href="product.html?id=${p.id}"><img src="${img(p.hero)}" alt="${esc(p.name)}"></a><div class="grow stack" style="--g:4px">
-      <div class="srow"><p class="pname">${esc(p.name)}</p><p class="price">${money(linePrice(l) * l.qty)}</p></div>
+      <div class="srow"><p class="pname">${esc(p.name)}</p>${priceButton({...p,priceLabel:money(linePrice(l) * l.qty)})}</div>
       <p class="caption muted">${esc(s[0])}${l.gift ? ' · Gift box' : ''}</p>
-      <div class="row" style="--g:16px;padding-top:8px"><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><b>${l.qty}</b><button data-i="${i}" data-d="1" aria-label="Increase">${ic('plus', 'i20')}</button></span><button class="link muted u" data-rm="${i}">Remove</button></div>
+      <div class="row" style="--g:16px;padding-top:8px"><span class="stepper"><button data-i="${i}" data-d="-1" aria-label="Decrease">${ic('minus', 'i20')}</button><button class="qtyEdit" aria-label="Edit quantity" data-edit="${i}">${l.qty}</button><button data-i="${i}" data-d="1" aria-label="Increase">${ic('plus', 'i20')}</button></span><button class="link muted u" data-rm="${i}">Remove</button></div>
     </div></div>`; }).join('')}
-    <button class="row link" style="--g:8px" onclick="toast('Moved to saved')">${ic('heart', 'i20')}Move to saved</button></div>
-  <button class="listrow" style="width:100%;text-align:left" onclick="toast('Promo codes are applied at checkout')">${ic('gift')}<span class="grow bodyL">Promo code or gift card</span>${ic('chevron', 'i20')}</button>
+    <button class="row link" style="--g:8px" onclick="saveCurrentBag()">${ic('heart', 'i20')}Move all to saved</button></div>
+  <button class="listrow" style="width:100%;text-align:left" onclick="showPanel('Promo code or gift card','<p>Code redemption is unavailable in this preview.</p>')">${ic('gift')}<span class="grow bodyL">Promo code or gift card</span>${ic('chevron', 'i20')}</button>
   <div class="card stack" style="padding:16px;--g:12px"><p class="over muted">Order summary</p>
-    <div class="srow body"><span class="muted">Subtotal</span><span>${money(sub)}</span></div>
-    <div class="srow body"><span class="muted">Shipping</span><span>Calculated at checkout</span></div>
+    <div class="srow body"><span class="muted">Subtotal</span><span class="price-block">${money(sub)}</span></div>
+    <div class="srow body"><span class="muted">Shipping</span><span>${away ? "Calculated at checkout" : "Free · Standard"}</span></div>
     <div class="srow body"><span class="muted">Duties &amp; taxes</span><span>Calculated at checkout</span></div>
-    <div class="srow" style="border-top:1px solid var(--line);padding-top:12px;align-items:center"><span class="label">Estimated total</span><span class="priceL">${money(sub)}</span></div></div>
+    <div class="srow" style="border-top:1px solid var(--line);padding-top:12px;align-items:center"><span class="label">Estimated total</span><span class="priceL price-block">${money(sub)}</span></div></div>
   <div class="stack" style="--g:10px;padding-top:4px">
     <div class="row" style="--g:10px">${ic('truck', 'i20')}<p class="caption muted">Ships from Yunnan within 3 days. Tracked to your door.</p></div>
     <div class="row" style="--g:10px">${ic('ret', 'i20')}<p class="caption muted">30-day returns on unopened tea and undamaged teaware.</p></div>
-    <div class="row" style="--g:10px">${ic('lock', 'i20')}<p class="caption muted">Secure checkout with Apple Pay, PayPal or card.</p></div></div>`;
+    <div class="row" style="--g:10px">${ic('lock', 'i20')}<p class="caption muted">Review your items and delivery before payment.</p></div></div>`;
   document.getElementById('tot').textContent = money(sub);
-  c.querySelectorAll('[data-d]').forEach(x => x.onclick = () => { const b = readBag(), l = b[x.dataset.i]; l.qty += +x.dataset.d; if (l.qty < 1) b.splice(x.dataset.i, 1); writeBag(b); render(); });
+  c.querySelectorAll('[data-d]').forEach(x => x.onclick = () => { const b = readBag(), l = b[x.dataset.i]; const q=l.qty+Number(x.dataset.d);if(q<1||q>20)return toast('Quantity must be 1 to 20');l.qty=q; writeBag(b); render(); });
+  c.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>{
+    const l=b[x.dataset.edit],p=P(l.id),unit=linePrice(l);
+    editQuantity(p.name+' · '+p.skus[l.sku][0],unit,l.qty,sub-unit*l.qty,20,q=>{l.qty=q;writeBag(b);render()},true)
+  });
   c.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const b = readBag(); b.splice(x.dataset.rm, 1); writeBag(b); render(); });
 }
-render(); document.getElementById('co').onclick = () => dlg.showModal();</script>
+function saveCurrentBag(){
+const b=readBag();
+try{localStorage.setItem('ss-saved',JSON.stringify([...new Set([...savedIds(),...b.map(l=>l.id)])]))}catch{return toast('Could not save on this device')}
+writeBag([]);render();const d=showPanel('Saved on this device','<a class="btn" href="account.html#saved">View saved products</a><button class="btn out" id="restore">Restore bag</button>');
+d.querySelector('#restore').onclick=()=>{writeBag(b);render();d.close()}
+}
+render();</script>
 </body></html>
