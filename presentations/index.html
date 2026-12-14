@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>发表资料 · Still &amp; Steep</title>
+<style>
+:root{color-scheme:light;--ink:#2f4a3a;--paper:#f6f4ef;--sage:#dae7de;--line:#aebfb2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:530px;min-height:100svh;margin:auto;padding:48px 24px 28px;padding-top:max(48px,env(safe-area-inset-top));display:flex;flex-direction:column}
+.logo{width:min(260px,90%);height:auto;display:block}
+h1{font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif;font-weight:500;font-size:clamp(32px,7vw,46px);line-height:1.18;margin:36px 0 7px}
+.subtitle{margin:0 0 24px}
+p,a{overflow-wrap:break-word}
+a{color:inherit}
+.choice{min-height:88px;text-decoration:none;border-radius:13px;margin-bottom:12px;padding:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;border:1px solid var(--line);background:#fff}
+.choice:last-of-type{background:var(--sage)}
+.choice strong,.choice small{display:block}
+.choice small{font-size:13px;margin-top:3px}
+.choice span:last-child{font-size:18px}
+.choice:active{filter:brightness(.97)}
+a:focus-visible{outline:3px solid #926017;outline-offset:4px}
+footer{margin-top:auto;padding-top:26px}
+footer a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486 84" width="486" height="84" role="img" aria-label="Still &amp; Steep 静沏 横向标准组合">
+  <title>Still &amp; Steep / 静沏 · 横向标准组合（含渐隐倒影）</title>
+  <desc>母版直接缩放嵌入，保留倒影；字标与母版实体中心对齐，倒影挂在下方。最小宽度 240px</desc>
+  <defs>
+    <linearGradient id="rf-h" x1="0" y1="74" x2="0" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F4A3A" stop-opacity="0.45"/>
+      <stop offset="0.45" stop-color="#2F4A3A" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#2F4A3A" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="rc-h"><rect x="0" y="74" width="120" height="40"/></clipPath>
+  </defs>
+  <g transform="translate(0 0) scale(0.667)">
+    <path d="M60 124 A31.25 31.25 0 0 0 60 74 A31.25 31.25 0 0 0 60 124 Z" fill="url(#rf-h)" clip-path="url(#rc-h)" transform="translate(60 0) scale(0.9 1) translate(-60 0)"/>
+    <line x1="19.55" y1="74" x2="100.45" y2="74" stroke="#2F4A3A" stroke-width="3.2"/>
+    <rect x="58.9" y="66" width="2.2" height="8" fill="#2F4A3A"/>
+    <path d="M60 18 A31.25 31.25 0 0 1 60 68 A31.25 31.25 0 0 1 60 18 Z" fill="#2F4A3A"/>
+    <path d="M60 27.55 C61.4 36 61.4 50 60 58.45 C58.6 50 58.6 36 60 27.55 Z" fill="#F6F4EF"/>
+  </g>
+  <text x="80" y="49.4" font-family="Georgia,'Times New Roman',serif" font-size="38" letter-spacing="6.5" fill="#2F4A3A">STILL &amp; STEEP</text>
+  <text x="81" y="72.4" font-family="Georgia,'Songti SC','STSong',serif" font-size="15" letter-spacing="2.2" fill="#2F4A3A" opacity="0.66">静沏 · YUNNAN TEA</text>
+</svg>
+
+<h1>项目发表资料</h1>
+<p class="subtitle"><span lang="ko">프로젝트 발표 자료</span> · <span lang="en">Project presentations</span></p>
+<nav aria-label="选择发表 PDF">
+<a class="choice" href="https://drive.google.com/file/d/1VqH_GvWbU1Vy_TxYRJGTQsjgdqJFVXVq/view"><span><strong>期中发表 · <span lang="ko">중간 발표</span></strong><small lang="en">Midterm presentation · PDF</small></span><span aria-hidden="true">↗</span></a>
+<a class="choice" href="final.pdf"><span><strong>期末发表 · <span lang="ko">기말 발표</span></strong><small lang="en">Final presentation · 59-page PDF</small></span><span aria-hidden="true">↗</span></a>
+</nav>
+<footer><a href="../">← 返回静沏 App</a></footer>
+</main>
+</body>
+</html>
